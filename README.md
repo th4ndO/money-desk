@@ -30,11 +30,13 @@ Migrations are in `supabase/migrations`, applied in filename order.
 
 ## Sign-in
 
-A PIN (changeable in Settings), with an email link as fallback, for `ALLOWED_EMAIL` only. Five wrong
-PINs lock PIN sign-in for 15 minutes. Three layers:
+A PIN (changeable in Settings), with an email link as fallback, for `ALLOWED_EMAIL(S)` plus the family
+accounts in `FAMILY_EMAILS` (`src/lib/env.ts`). There is no username: each account has its own PIN and the
+PIN picks the account, so no two may share one. Family accounts are PIN-only; the owner (first allowed
+email) sets or resets their PINs in Settings. Five wrong PINs lock PIN sign-in for 15 minutes, for everyone. Three layers:
 
 1. Supabase Auth has public sign-ups turned off; the one user is invited.
-2. `src/proxy.ts` and `/auth/confirm` sign out any session whose email isn't `ALLOWED_EMAIL`.
+2. `src/proxy.ts` and `/auth/confirm` sign out any session whose email isn't an allowed account.
 3. Row Level Security limits every row to `auth.uid() = user_id`; the `anon` role has no table access.
 
 ## Using it

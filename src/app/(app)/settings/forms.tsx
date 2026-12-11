@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useToast } from "@/components/Toast";
 import { type Backup, backupCounts, parseBackup } from "@/lib/backup";
-import { changePin, importBackup, loadStartingData, saveStartDay } from "./actions";
+import { changePin, importBackup, loadStartingData, saveStartDay, setFamilyPin } from "./actions";
 
 export function StartDayForm({ day }: { day: number }) {
   return (
@@ -109,6 +109,19 @@ export function ChangePinForm() {
         <input id="new-pin-again" name="pin_again" type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="new-password" minLength={4} maxLength={8} required className="input money" />
       </div>
       <SubmitButton className="btn btn-secondary col-span-2" pending="Saving…">Change PIN</SubmitButton>
+    </ActionForm>
+  );
+}
+
+export function FamilyPinForm({ id, label }: { id: string; label: string }) {
+  return (
+    <ActionForm action={setFamilyPin} resetOnSuccess className="flex items-end gap-3">
+      <input type="hidden" name="member" value={id} />
+      <div className="flex-1 space-y-1.5">
+        <label htmlFor={`pin-${id}`} className="label">{label}&apos;s new PIN</label>
+        <input id={`pin-${id}`} name="pin" type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="off" minLength={4} maxLength={8} required className="input money" />
+      </div>
+      <SubmitButton className="btn btn-secondary" pending="Saving…">Set PIN</SubmitButton>
     </ActionForm>
   );
 }

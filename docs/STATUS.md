@@ -8,7 +8,9 @@
   empty `network-growth` project. All migrations in `supabase/migrations` applied; RLS test passes.
 - Sign-in: PIN (4–8 digits). The Supabase password is HMAC(PIN_PEPPER, PIN), so the PIN can't be
   guessed against Supabase directly; the form allows 5 wrong tries per 15 minutes and 20 per day
-  (`pin_lock`). Fallback: email link/code. Public sign-ups off; one user (ALLOWED_EMAIL).
+  (`pin_lock`). Fallback: email link/code. Public sign-ups off. Owner (ALLOWED_EMAIL) plus two
+  PIN-only family accounts (Brother, Sister; placeholder @example.com emails, `public.family_members`),
+  added 2026-12-11; the owner sets their PINs in Settings → Family accounts.
   Site URL and redirect allow-list: the Vercel URL and `http://localhost:3000`.
 - Vercel env (Production, Preview, Development): `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ALLOWED_EMAIL`, `PIN_PEPPER` (sensitive). No service-role key anywhere.

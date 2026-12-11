@@ -3,7 +3,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { BACKUP_TABLES } from "@/lib/backup";
 import { getSettings } from "@/lib/data";
-import { ChangePinForm, ImportForm, LoadStartingData, StartDayForm } from "./forms";
+import { isOwnerEmail } from "@/lib/env";
+import { ChangePinForm, FamilyPinForm, ImportForm, LoadStartingData, StartDayForm } from "./forms";
 
 export const metadata = { title: "Settings" };
 
@@ -21,12 +22,15 @@ const CSV_LABELS: Record<string, string> = {
 
 export default async function SettingsPage() {
   const { supabase, user } = await requireUser();
-  const [settings, recurring, cycles] = await Promise.all([
+  const [settings, recurring, cycles, family] = await Promise.all([
     getSettings(supabase),
     supabase.from("recurring_items").select("id", { count: "exact", head: true }),
     supabase.from("cycles").select("id", { count: "exact", head: true }),
+    supabase.rpc("family_list"),
   ]);
-  const empty = (recurring.count ?? 0) === 0 && (cycles.count ?? 0) === 0;
+  const members = (family.data ?? []) as { user_id: string; label: string }[];
+  // The starting data is the owner's own budget, so only their account is offered it.
+  const empty = isOwnerEmail(user.email) && (recurring.count ?? 0) === 0 && (cycles.count ?? 0) === 0;
 
   return (
     <div className="space-y-8">
@@ -79,6 +83,19 @@ export default async function SettingsPage() {
         </p>
         <ChangePinForm />
       </section>
+
+      {members.length > 0 && (
+        <section className="card space-y-3" aria-labelledby="family-title">
+          <h2 id="family-title" className="font-semibold">Family accounts</h2>
+          <p className="text-sm text-muted">
+            Each person has their own Money Desk and can&apos;t see anyone else&apos;s. They sign in with their own PIN,
+            which can&apos;t match anyone else&apos;s. If they forget it, set a new one here.
+          </p>
+          {members.map((m) => (
+            <FamilyPinForm key={m.user_id} id={m.user_id} label={m.label} />
+          ))}
+        </section>
+      )}
 
       <form action={signOut}>
         <button type="submit" className="btn btn-secondary">Sign out</button>

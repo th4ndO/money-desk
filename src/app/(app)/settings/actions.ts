@@ -1,5 +1,6 @@
 "use server";
 
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { type ActionResult, NETWORK_FAIL, fail, ok, parseForm } from "@/lib/actions";
@@ -7,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { backupCounts, parseBackup } from "@/lib/backup";
 import { getSettings } from "@/lib/data";
 import { todayJHB } from "@/lib/dates";
-import { pinPepper } from "@/lib/env";
+import { allowedEmails, isOwnerEmail, pinPepper, supabaseAnonKey, supabaseUrl } from "@/lib/env";
 import { PIN_RE, pinToPassword } from "@/lib/pin";
 import { buildSeedBackup } from "@/lib/seed-data";
 
@@ -26,7 +27,8 @@ export async function saveStartDay(_prev: ActionResult | null, fd: FormData): Pr
 }
 
 export async function loadStartingData(): Promise<ActionResult> {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
+  if (!isOwnerEmail(user.email)) return fail("The starting data is only for the main account.");
   const [recurring, cycles] = await Promise.all([
     supabase.from("recurring_items").select("id", { count: "exact", head: true }),
     supabase.from("cycles").select("id", { count: "exact", head: true }),
@@ -61,8 +63,55 @@ export async function changePin(_prev: ActionResult | null, fd: FormData): Promi
   const again = String(fd.get("pin_again") ?? "").trim();
   if (!PIN_RE.test(pin)) return fail("Use 4 to 8 digits.");
   if (pin !== again) return fail("The two PINs don't match.");
-  const { supabase } = await requireUser();
-  const { error } = await supabase.auth.updateUser({ password: pinToPassword(pin, pinPepper()) });
+  const { supabase, user } = await requireUser();
+  const password = pinToPassword(pin, pinPepper());
+  // The PIN alone picks the account at sign-in, so no two accounts may share one.
+  const taken = await pinUsedByAnother(user.email ?? "", password);
+  if (taken === null) return fail(NETWORK_FAIL);
+  if (taken) return fail("Pick a different PIN.");
+  const { error } = await supabase.auth.updateUser({ password });
   if (error) return fail(NETWORK_FAIL);
   return ok("PIN changed. Use the new one next time you sign in.");
+}
+
+/**
+ * Whether another account already signs in with this password (true/false),
+ * or null if that couldn't be checked. Uses a throwaway client so the
+ * check never touches the signed-in user's session cookie.
+ */
+async function pinUsedByAnother(myEmail: string, password: string): Promise<boolean | null> {
+  const me = myEmail.trim().toLowerCase();
+  for (const email of allowedEmails()) {
+    if (email === me) continue;
+    const probe = createPlainClient(supabaseUrl(), supabaseAnonKey(), {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await probe.auth.signInWithPassword({ email, password });
+    if (data.session) {
+      await probe.auth.signOut({ scope: "local" });
+      return true;
+    }
+    if (error && error.status !== 400) return null;
+  }
+  return false;
+}
+
+/** Owner only: set or reset a family member's PIN. */
+export async function setFamilyPin(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const memberId = String(fd.get("member") ?? "");
+  const pin = String(fd.get("pin") ?? "").trim();
+  if (!PIN_RE.test(pin)) return fail("Use 4 to 8 digits.");
+  const { supabase, user } = await requireUser();
+  if (!isOwnerEmail(user.email)) return fail("Only the main account can set family PINs.");
+  const { data: members, error: listError } = await supabase.rpc("family_list");
+  if (listError) return fail(NETWORK_FAIL);
+  const member = (members as { user_id: string; label: string; email: string }[] | null)?.find((m) => m.user_id === memberId);
+  if (!member) return fail("That family account wasn't found.");
+  const password = pinToPassword(pin, pinPepper());
+  const taken = await pinUsedByAnother(member.email, password);
+  if (taken === null) return fail(NETWORK_FAIL);
+  if (taken) return fail("Another account already uses that PIN. Pick a different one.");
+  const { error } = await supabase.rpc("set_family_pin", { p_user_id: memberId, p_password: password });
+  if (error) return fail(NETWORK_FAIL);
+  return ok(`${member.label}'s PIN is set.`);
 }

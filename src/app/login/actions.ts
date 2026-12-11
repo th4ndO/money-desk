@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { allowedEmail, isAllowedEmail, pinPepper } from "@/lib/env";
+import { allowedEmails, isAllowedEmail, pinPepper } from "@/lib/env";
 import { PIN_RE, pinToPassword } from "@/lib/pin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -78,7 +78,10 @@ export type PinState = { error?: string };
 
 /**
  * Sign in with the PIN. Every attempt goes through the lockout in the
- * database first, so the PIN can't be guessed by trying them all.
+ * database first, so the PIN can't be guessed by trying them all. There is
+ * no username: each account has its own PIN, so the PIN says whose money
+ * to open. One shared lockout covers all accounts, so a guess counts once
+ * however many accounts there are.
  */
 export async function pinSignIn(_prev: PinState, formData: FormData): Promise<PinState> {
   const pin = String(formData.get("pin") ?? "").trim();
@@ -94,10 +97,12 @@ export async function pinSignIn(_prev: PinState, formData: FormData): Promise<Pi
     };
   }
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email: allowedEmail(),
-    password: pinToPassword(pin, pinPepper()),
-  });
+  const password = pinToPassword(pin, pinPepper());
+  let error: { status?: number } | null = null;
+  for (const email of allowedEmails()) {
+    ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+    if (!error || error.status === 429) break;
+  }
   if (error) {
     const { data: left } = await supabase.rpc("pin_record", { p_success: false });
     if (error.status === 429) return { error: "Too many attempts. Wait a few minutes and try again." };
