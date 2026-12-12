@@ -26,7 +26,7 @@ export function BankCheckCard({
   const overdue = daysSince === null || daysSince > 7;
 
   return (
-    <section className={`card space-y-3 ${!fresh && overdue ? "border-accent" : ""}`} aria-labelledby="bank-title">
+    <section id="bank" className={`card scroll-mt-4 space-y-3 ${!fresh && overdue ? "border-accent" : ""}`} aria-labelledby="bank-title">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="bank-title" className="section-title">Check against bank</h2>
         {!fresh && (

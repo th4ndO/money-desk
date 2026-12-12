@@ -259,6 +259,14 @@ body {
     font-size: 0.9375rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
   }
+  .toast-action {
+    flex: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 2rem;
+    padding-inline: 0.25rem;
+  }
   .toast-bad {
     background: var(--bad);
     color: #fff;

@@ -21,7 +21,7 @@ function sessionCookie(email, sub) {
   return { name: "sb-127-auth-token", value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url"), domain: "localhost", path: "/" };
 }
 
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome" });
+const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 375, height: 800 }, acceptDownloads: true });
 const page = await ctx.newPage();
 const errors = [];
@@ -247,6 +247,12 @@ await owed.getByRole("button", { name: "Paid back" }).first().click();
 check("paid back confirms where the money went", await toast("Thabo paid back R300"));
 await page.waitForFunction(() => !document.body.innerText.includes("Owed to you"), null, { timeout: 8000 });
 personalCard = page.locator("li", { has: page.locator("summary", { hasText: "Personal" }) });
+// The Owed card can vanish a moment before the envelope redraws; wait for the envelope itself.
+await page.waitForFunction(
+  () => ![...document.querySelectorAll("li")].some((li) => li.querySelector("summary")?.textContent?.startsWith("Personal") && li.textContent.includes(" lent")),
+  null,
+  { timeout: 8000 },
+).catch(() => {});
 const personalText = await personalCard.textContent();
 check("after repayment Personal has nothing lent", !personalText.includes("lent"));
 check("after repayment Personal is back to R1 250 left", personalText.includes("R1\u00a0250"));

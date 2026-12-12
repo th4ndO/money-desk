@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { sign } from "./jwt.mjs";
 const now = Math.floor(Date.now()/1000), sub="22222222-2222-4222-8222-222222222222", email="me@test";
 const session={access_token:sign({sub,email,role:"authenticated",aud:"authenticated",exp:now+3600,iat:now}),refresh_token:"r",token_type:"bearer",expires_in:3600,expires_at:now+3600,user:{id:sub,aud:"authenticated",role:"authenticated",email}};
-const b=await chromium.launch({executablePath:"/opt/pw-browsers/chromium-1194/chrome-linux/chrome"});
+const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:375,height:800}});
 await ctx.addCookies([{name:"sb-127-auth-token",value:"base64-"+Buffer.from(JSON.stringify(session)).toString("base64url"),domain:"localhost",path:"/"}]);
 const p=await ctx.newPage();

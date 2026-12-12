@@ -77,6 +77,40 @@ export async function setPaid(_prev: ActionResult | null, fd: FormData): Promise
   return ok(paid ? `${item.name} paid` : `${item.name} marked not paid`);
 }
 
+/** Tick several bills at once (the overdue ones on Today), dated the day each was due. */
+export async function markBillsPaid(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const parsed = parseForm(
+    z.object({
+      cycle_id: zId,
+      ids: z.string().transform((s) => s.split(",").filter(Boolean)).pipe(z.array(zId).min(1).max(100)),
+    }),
+    fd,
+  );
+  if (!parsed.ok) return parsed.result;
+  const { supabase } = await requireUser();
+  const closed = await openOrFail(supabase, parsed.data.cycle_id);
+  if (closed) return closed;
+  const { data: items } = await supabase
+    .from("cycle_items")
+    .select("id, kind, paid, due_date, planned_cents, actual_cents")
+    .eq("cycle_id", parsed.data.cycle_id)
+    .in("id", parsed.data.ids);
+  const toTick = (items ?? []).filter((i) => i.kind !== "envelope" && !i.paid);
+  if (toTick.length === 0) return fail("Those are already ticked. Refresh the page.");
+  const today = todayJHB();
+  const results = await Promise.all(
+    toTick.map((i) =>
+      supabase
+        .from("cycle_items")
+        .update({ paid: true, paid_on: i.due_date && i.due_date < today ? i.due_date : today, actual_cents: i.actual_cents ?? i.planned_cents })
+        .eq("id", i.id),
+    ),
+  );
+  refresh();
+  if (results.some((r) => r.error)) return fail(NETWORK_FAIL);
+  return ok(toTick.length === 1 ? "Ticked off" : `Ticked off ${toTick.length} bills`);
+}
+
 export async function updateItem(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const parsed = parseForm(
     z.object({
@@ -253,19 +287,23 @@ export async function logSpending(_prev: ActionResult | null, fd: FormData): Pro
   const kindCheck = await checkKind(supabase, parsed.data);
   if ("error" in kindCheck) return kindCheck.error;
 
-  const { error } = await supabase.from("transactions").insert({
-    cycle_id: parsed.data.cycle_id,
-    cycle_item_id: parsed.data.cycle_item_id,
-    amount_cents: parsed.data.amount,
-    date: check.date,
-    note: parsed.data.note,
-    kind: parsed.data.kind,
-    counterparty: kindCheck.counterparty,
-    repays_id: parsed.data.kind === "refund" ? parsed.data.repays_id : null,
-  });
+  const { data: saved, error } = await supabase
+    .from("transactions")
+    .insert({
+      cycle_id: parsed.data.cycle_id,
+      cycle_item_id: parsed.data.cycle_item_id,
+      amount_cents: parsed.data.amount,
+      date: check.date,
+      note: parsed.data.note,
+      kind: parsed.data.kind,
+      counterparty: kindCheck.counterparty,
+      repays_id: parsed.data.kind === "refund" ? parsed.data.repays_id : null,
+    })
+    .select("id")
+    .single();
   if (error) return fail(NETWORK_FAIL);
   refresh();
-  return ok(entryMessage(parsed.data.kind, parsed.data.amount, check.envelope, kindCheck.counterparty));
+  return { ...ok(entryMessage(parsed.data.kind, parsed.data.amount, check.envelope, kindCheck.counterparty)), undoId: saved.id as string };
 }
 
 export async function updateTransaction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {

@@ -16,6 +16,10 @@ import {
   zOptionalText,
 } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
+import { cycleStartFor } from "@/lib/cycles";
+import { getSettings } from "@/lib/data";
+import { todayJHB } from "@/lib/dates";
+import { parseStarterForm } from "@/lib/starter";
 
 const optionalInt = (min: number, max: number, message: string) =>
   z
@@ -143,4 +147,39 @@ export async function deleteRecurring(_prev: ActionResult | null, fd: FormData):
   if (error) return fail(NETWORK_FAIL);
   refresh();
   return ok(`Deleted ${data.name}. Existing cycles keep their copy.`);
+}
+
+/**
+ * "Add the basics" on a new, empty Money Desk: several recurring items in
+ * one go. They count from the current cycle's first day, so the cycle that
+ * starts by itself on Today includes them.
+ */
+export async function addStarterItems(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const parsed = parseStarterForm((k) => {
+    const v = fd.get(k);
+    return typeof v === "string" ? v : null;
+  });
+  if (!parsed.ok) return fail(parsed.message);
+  const { supabase } = await requireUser();
+  const [settings, existing] = await Promise.all([
+    getSettings(supabase),
+    supabase.from("recurring_items").select("id", { count: "exact", head: true }),
+  ]);
+  if ((existing.count ?? 0) > 0) return fail("You already have recurring items. Add more on the Recurring page.");
+  const startsOn = cycleStartFor(todayJHB(), settings.cycle_start_day);
+  const { error } = await supabase.from("recurring_items").insert(
+    parsed.items.map((item, i) => ({
+      name: item.name,
+      kind: item.kind,
+      amount_cents: item.amount_cents,
+      due_day: item.due_day,
+      frequency: "monthly",
+      starts_on: startsOn,
+      active: true,
+      sort_order: i,
+    })),
+  );
+  if (error) return fail(NETWORK_FAIL);
+  refresh();
+  return ok(`Added ${parsed.items.length} ${parsed.items.length === 1 ? "item" : "items"}. Your first cycle is ready.`);
 }

@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "Today" },
   { href: "/cycles", label: "Cycles" },
-  { href: "/recurring", label: "Recurring" },
   { href: "/income", label: "Income" },
+  { href: "/history", label: "History" },
   { href: "/more", label: "More" },
 ];
 
-const MORE = ["/more", "/reserves", "/todos", "/settings", "/history", "/wishlist"];
+const MORE = ["/more", "/recurring", "/reserves", "/todos", "/settings", "/wishlist", "/guide"];
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

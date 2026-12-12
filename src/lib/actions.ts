@@ -3,7 +3,13 @@ import { isISODate } from "./dates";
 import { parseRandToCents } from "./money";
 
 /** What every Server Action returns, so the form can show "Saved" or say what went wrong. */
-export type ActionResult = { ok: boolean; message: string; at?: number };
+export type ActionResult = {
+  ok: boolean;
+  message: string;
+  at?: number;
+  /** A just-logged entry the toast can offer to undo (deleted with deleteTransaction). */
+  undoId?: string;
+};
 
 export const ok = (message: string): ActionResult => ({ ok: true, message, at: Date.now() });
 export const fail = (message: string): ActionResult => ({ ok: false, message, at: Date.now() });

@@ -12,6 +12,11 @@ import { generateCycleItems, plannedTotal, proposeCycleForToday } from "@/lib/cy
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LeftoverCard } from "@/components/LeftoverCard";
 import { BankCheckCard } from "@/components/BankCheckCard";
+import { AttentionList } from "@/components/AttentionList";
+import { StarterForm } from "@/components/StarterForm";
+import { StartDayForm } from "@/app/(app)/settings/forms";
+import { needsAttention } from "@/lib/attention";
+import { isOwnerEmail } from "@/lib/env";
 import { daysSinceCheck } from "@/lib/bank-check";
 import { getBankCheck } from "@/lib/bank-check-data";
 import { ensureCurrentCycle } from "@/lib/cycle-start";
@@ -35,11 +40,12 @@ export default async function Dashboard() {
   const ahead = covering.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : null;
   const current = ahead ?? covering;
 
-  const [bundle, extras, previous, bank] = await Promise.all([
+  const [bundle, extras, previous, bank, lastEntryOn] = await Promise.all([
     getCycleBundle(supabase, current.id),
     getCycleExtras(supabase, current.id),
     getPreviousCycle(supabase, current.start_date),
     getBankCheck(supabase, current, today),
+    lastEntryDay(supabase),
   ]);
   const leftover = previous ? await previousLeftover(supabase, previous, today) : null;
   if (!bundle) return <NoCycle today={today} />;
@@ -55,6 +61,17 @@ export default async function Dashboard() {
   const quick = [...envelopeOptions]
     .sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0))
     .slice(0, 3);
+  const attention = closed
+    ? []
+    : needsAttention({
+        today,
+        cycle,
+        items,
+        envelopes: s.envelopes,
+        daysLeft: s.daysLeft,
+        unclosedPrevious: previous && !previous.closed_at && previous.end_date < today ? previous : null,
+        lastEntryOn,
+      });
 
   return (
     <div className="space-y-6">
@@ -66,7 +83,10 @@ export default async function Dashboard() {
             {ahead ? `starts ${formatShortDate(cycle.start_date)}` : `${s.daysLeft} ${s.daysLeft === 1 ? "day" : "days"} left`}
           </p>
         </div>
-        {closed ? <Pill tone="neutral">Closed</Pill> : <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
+        <div className="flex items-center gap-2">
+          {closed ? <Pill tone="neutral">Closed</Pill> : <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
+          <Link href="/guide" className="btn btn-quiet btn-sm" aria-label="How Money Desk works">Guide</Link>
+        </div>
       </header>
 
       {ahead && (
@@ -85,6 +105,19 @@ export default async function Dashboard() {
           <Money cents={s.spent} /> spent of <Money cents={s.pocket} />
         </p>
       </section>
+
+      {lastEntryOn === null && !closed && (
+        <section className="notice space-y-1 text-sm" aria-label="First steps">
+          <p className="font-medium">Your cycle is set up. Two things to do next:</p>
+          <ol className="list-decimal space-y-0.5 pl-5">
+            <li><Link href="/income" className="link">Record the money you have</Link>, then give it jobs on Allocate.</li>
+            <li>Log what you spend below, as you spend it.</li>
+          </ol>
+          <p><Link href="/guide" className="link">Read the two-minute guide</Link></p>
+        </section>
+      )}
+
+      <AttentionList items={attention} cycleId={cycle.id} />
 
       {!closed && (
         <section id="log" className="card scroll-mt-4" aria-labelledby="log-title">
@@ -201,12 +234,59 @@ export default async function Dashboard() {
 }
 
 async function NoCycle({ today }: { today: string }) {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   const [settings, recurring, existing] = await Promise.all([
     getSettings(supabase),
     getRecurring(supabase),
     supabase.from("cycles").select("start_date, end_date"),
   ]);
+
+  if (recurring.length === 0) {
+    return (
+      <div className="space-y-6">
+        <header>
+          <h1 className="text-2xl font-semibold tracking-tight">Welcome to Money Desk</h1>
+          <p className="mt-1 text-muted">
+            Plan each month&apos;s money before you spend it. Setting up takes about two minutes.{" "}
+            <Link href="/guide" className="link">How it works</Link>
+          </p>
+        </header>
+
+        <section className="card space-y-3" aria-labelledby="step1">
+          <h2 id="step1" className="font-semibold">1. When does your money month start?</h2>
+          <p className="text-sm text-muted">
+            Usually the day you get paid. A cycle runs from that day to the day before it next month, and is named after
+            the month it ends in.
+          </p>
+          <StartDayForm day={settings.cycle_start_day} />
+        </section>
+
+        <section className="card space-y-3" aria-labelledby="step2">
+          <h2 id="step2" className="font-semibold">2. What does a normal month cost you?</h2>
+          <p className="text-sm text-muted">
+            <strong>Bills</strong> are paid once on a set day. <strong>Envelopes</strong> are money you spend bit by bit,
+            like groceries. Type a rough monthly amount; you can change it any time.
+          </p>
+          <StarterForm />
+        </section>
+
+        <section className="card space-y-2 text-sm" aria-labelledby="step3">
+          <h2 id="step3" className="font-semibold">3. Then</h2>
+          <p className="text-muted">
+            Your first cycle starts by itself. Record the money you have on Income, give it jobs on Allocate, and log
+            spending on Today as it happens.
+          </p>
+        </section>
+
+        {isOwnerEmail(user.email) && (
+          <p className="text-sm text-muted">
+            Or load your own starting data in <Link href="/settings" className="link">Settings</Link>.
+          </p>
+        )}
+      </div>
+    );
+  }
+
   const proposal = proposeCycleForToday(today, settings.cycle_start_day, existing.data ?? []);
   const items = proposal ? generateCycleItems(asRecurringItems(recurring), proposal.start_date, proposal.end_date) : [];
   const month = proposal?.name.split(" ")[0];
@@ -216,7 +296,7 @@ async function NoCycle({ today }: { today: string }) {
       <h1 className="text-2xl font-semibold tracking-tight">Today</h1>
       <div className="card space-y-4">
         <p>No cycle covers today, {formatDate(today)}.</p>
-        {proposal && recurring.length > 0 && (
+        {proposal ? (
           <>
             <p className="text-muted">
               {proposal.name}: {formatDate(proposal.start_date)} – {formatDate(proposal.end_date)}. Plans{" "}
@@ -224,16 +304,24 @@ async function NoCycle({ today }: { today: string }) {
             </p>
             <StartCycleButton start={proposal.start_date} label={`Start ${month} cycle`} />
           </>
-        )}
-        {recurring.length === 0 && (
+        ) : (
           <p className="text-muted">
-            Add your bills and envelopes on <Link href="/recurring" className="link">Recurring</Link> first, or load your
-            starting data in <Link href="/settings" className="link">Settings</Link>.
+            Switch on at least one item on <Link href="/recurring" className="link">Recurring</Link>.
           </p>
         )}
       </div>
     </div>
   );
+}
+
+/** The Johannesburg day of the most recent spending or income entry, or null if there are none. */
+async function lastEntryDay(supabase: SupabaseClient): Promise<string | null> {
+  const [tx, inc] = await Promise.all([
+    supabase.from("transactions").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("income").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const latest = [tx.data?.created_at, inc.data?.created_at].filter(Boolean).sort().pop();
+  return latest ? todayJHB(new Date(latest as string)) : null;
 }
 
 /** What was left in the previous cycle's pocket, and whether it was carried over. */

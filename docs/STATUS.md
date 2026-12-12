@@ -39,3 +39,14 @@ leftover if not carried over. The difference can be recorded as income ("Unrecor
 check)") into Ready to allocate or a per-cycle "Free money" envelope, or, if the bank has less,
 logged as unplanned spending. The gap is recomputed on the server and only acted on for a
 balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
+
+## Friendlier everyday use (Dec 2026)
+
+- In-app guide at `/guide` (Today header, More, welcome screen).
+- Today: "Needs attention" (overdue bills with Mark all paid, bills due in 3 days, envelopes over or
+  nearly empty, last cycle ended but open, nothing logged for 7+ days → bank check); first-steps
+  note until anything is logged; Undo on the message after logging an entry.
+- New, empty accounts get a welcome: start day + "Add the basics" (common bills and envelopes),
+  after which the cycle starts by itself.
+- Bottom bar: Today, Cycles, Income, History, More (Recurring moved under More).
+- Browser tests: `scripts/e2e/friendly.mjs` (23 checks, fake today 2026-11-12).
