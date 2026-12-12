@@ -5,6 +5,7 @@ export const metadata = { title: "More" };
 
 const LINKS = [
   { href: "/guide", label: "How Money Desk works", hint: "The two-minute guide, and answers to common questions" },
+  { href: "/split", label: "Save & spend", hint: "How much of an amount to save, keep for bills and spend on yourself" },
   { href: "/recurring", label: "Recurring", hint: "Your regular bills and envelopes, copied into each new cycle" },
   { href: "/wishlist", label: "Wish list", hint: "Things you'd like to buy and what they cost" },
   { href: "/reserves", label: "Reserves", hint: "Named pots and their balances" },

@@ -7,6 +7,7 @@ const CONTENTS = [
   { id: "idea", label: "The idea in one minute" },
   { id: "daily", label: "Every day: log and tick" },
   { id: "income", label: "When money comes in" },
+  { id: "split", label: "How much to save and spend" },
   { id: "weekly", label: "Once a week: check against your bank" },
   { id: "month-end", label: "When a cycle ends" },
   { id: "lending", label: "Lending and money back" },
@@ -102,6 +103,26 @@ export default function GuidePage() {
         <p>
           Money with no job yet stays in Ready to allocate, so it&apos;s never lost or counted twice. If you allocate by
           mistake, undo it on <Link href="/history" className="link">History</Link>.
+        </p>
+      </Section>
+
+      <Section id="split" title="How much to save and spend">
+        <p>
+          Open <Link href="/split" className="link">Save &amp; spend</Link> (on More), type an amount and say whether it&apos;s
+          what&apos;s in your account now or money you just received. It shows three parts:
+        </p>
+        <Steps>
+          <li><strong>Keep for bills and needs</strong>: what your plan still has to pay. This comes first.</li>
+          <li>
+            <strong>Save</strong>: half of what&apos;s left while your reserves hold less than a month of essentials, then 40%
+            (the 50/30/20 rule&apos;s 20 for savings to 30 for wants). The goal is 6 months of essentials, because freelance
+            income goes up and down.
+          </li>
+          <li><strong>Yours to spend</strong>: the rest, with a per-day figure for the days left.</li>
+        </Steps>
+        <p>
+          For money you just received, tick tax if it&apos;s freelance income (18% is SARS&apos;s lowest bracket), then tap{" "}
+          <strong>Record and split it</strong> to record the income and give it those jobs in one step.
         </p>
       </Section>
 

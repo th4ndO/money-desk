@@ -50,3 +50,15 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
   after which the cycle starts by itself.
 - Bottom bar: Today, Cycles, Income, History, More (Recurring moved under More).
 - Browser tests: `scripts/e2e/friendly.mjs` (23 checks, fake today 2026-11-12).
+
+## Save & spend (Dec 2026)
+
+- `/split` (More, Today card, Income, guide): type an amount that's in the account now or just
+  received. It shows: keep for needs (unpaid bills + everyday envelopes left; for received money,
+  the cycle's unfunded plan), save (50% of what's free while reserves cover under one month of
+  essentials, then 40%, the 20:30 savings-to-wants ratio of 50/30/20; goal 6 months), and the rest to
+  spend, per day. Optional 18% tax set-aside for freelance income (SARS lowest bracket).
+- Received money can be recorded and allocated in one step (plan → pocket, savings → chosen
+  reserve, personal → Personal envelope, tax → a reserve named "Tax" if there is one).
+- Logic: `src/lib/split.ts` (unit tested). Browser tests: `scripts/e2e/split.mjs` (21 checks,
+  fake today 2026-12-12).

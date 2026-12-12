@@ -92,6 +92,10 @@ export default async function IncomePage() {
           <p className="text-3xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
         </div>
         <Link href="/allocate" className="btn btn-primary">Allocate</Link>
+        <p className="w-full text-sm text-muted">
+          Not sure how to split it? <Link href="/split?mode=received" className="link">Save &amp; spend</Link> works out what to save,
+          keep for bills and spend.
+        </p>
       </section>
 
       <section className="card space-y-4" aria-labelledby="runway-title">

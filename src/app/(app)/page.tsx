@@ -143,6 +143,25 @@ export default async function Dashboard() {
         </Link>
       )}
 
+      {!closed && (
+        <Link
+          href={bank.balance !== null ? `/split?mode=have&amount=${bank.balance / 100}` : "/split"}
+          className="card flex items-center justify-between gap-3 hover:border-accent"
+        >
+          <span>
+            <span className="block font-medium">Save &amp; spend</span>
+            <span className="block text-sm text-muted">
+              {bank.balance !== null ? (
+                <>How much of your <Money cents={bank.balance} /> to save, keep and spend</>
+              ) : (
+                "How much of your money to save, keep and spend"
+              )}
+            </span>
+          </span>
+          <span aria-hidden className="text-muted">›</span>
+        </Link>
+      )}
+
       {leftover && (
         <LeftoverCard cycleId={leftover.id} name={leftover.name} left={leftover.left} carried={leftover.carried} />
       )}

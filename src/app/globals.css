@@ -125,6 +125,19 @@ body {
     border: 1px solid var(--border);
     font-size: 0.9375rem;
   }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .choice:has(input:checked) {
+    border-color: var(--accent);
+  }
   .notice-bad {
     background: var(--bad-bg);
     border-color: transparent;
