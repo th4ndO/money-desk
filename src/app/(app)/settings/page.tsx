@@ -72,7 +72,7 @@ export default async function SettingsPage() {
         <a href="/export/json" className="btn btn-primary" download>Download full backup (JSON)</a>
         <details>
           <summary className="text-sm text-muted hover:text-text">Spreadsheet files (CSV)</summary>
-          <ul className="mt-2 space-y-1">
+          <ul className="link-list mt-2">
             {BACKUP_TABLES.map((t) => (
               <li key={t}><a href={`/export/csv/${t}`} className="link" download>{CSV_LABELS[t]}</a></li>
             ))}

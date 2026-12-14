@@ -37,7 +37,7 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/cycles" className="text-sm text-muted hover:text-text">← All cycles</Link>
+        <Link href="/cycles" className="tap text-sm text-muted hover:text-text">← All cycles</Link>
         <header className="mt-2 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{cycle.name}</h1>

@@ -77,3 +77,14 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 - iPhone: works only from the Home Screen app (iOS 16.4+).
 - Logic: `src/lib/notify.ts` (unit tested). Browser tests: `scripts/e2e/notify.mjs` (21 checks, a fake
   push service that decrypts the messages; fake today 2026-12-20).
+
+## Phone ergonomics (Dec 2026)
+
+- Bottom bar: Today · History · **+ Log** (raised, centre, thumb reach) · Income · More, with icons.
+  Cycles and Allocate moved to More; tap the month's name on Today for its cycle page.
+- `/log`: the log form with the amount focused, what's left per envelope, and the last five entries.
+  Old `/#log` home-screen shortcuts forward there; the manifest shortcut is now `/log`.
+- Today: no log form, no second bill list or totals (both on the cycle page, linked at the bottom).
+- Every tap target is at least 44px (buttons, ticks via a larger hit area, expandable rows, checkbox
+  lines, link lists, back links). Audited at 375px and 320px wide: no small targets, no inputs under
+  16px (no iPhone zoom), no sideways scroll, nothing hidden behind the bar.

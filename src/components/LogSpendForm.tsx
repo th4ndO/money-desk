@@ -19,6 +19,7 @@ export function LogSpendForm({
   idPrefix = "log",
   quick = [],
   focusOnHash,
+  autoFocus,
 }: {
   cycleId: string;
   envelopes: { id: string; name: string }[];
@@ -32,16 +33,20 @@ export function LogSpendForm({
   quick?: { id: string; name: string }[];
   /** Focus the amount when the page is opened at this #hash (the home-screen shortcut). */
   focusOnHash?: string;
+  /** Focus the amount as soon as the form appears (the Log page). */
+  autoFocus?: boolean;
 }) {
   const [kind, setKind] = useState<EntryKind>("spend");
   const [envelope, setEnvelope] = useState(quick[0]?.id ?? envelopes[0]?.id ?? "");
   const amountRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (focusOnHash && window.location.hash === `#${focusOnHash}`) {
+    if (autoFocus) {
+      amountRef.current?.focus({ preventScroll: true });
+    } else if (focusOnHash && window.location.hash === `#${focusOnHash}`) {
       amountRef.current?.focus();
       amountRef.current?.scrollIntoView({ block: "center" });
     }
-  }, [focusOnHash]);
+  }, [focusOnHash, autoFocus]);
   return (
     <ActionForm action={logSpending} resetOnSuccess onSuccess={() => setKind("spend")} className="grid grid-cols-2 gap-3">
       <input type="hidden" name="cycle_id" value={cycleId} />

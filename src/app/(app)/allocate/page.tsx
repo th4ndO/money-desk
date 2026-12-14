@@ -131,7 +131,7 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
       <section aria-labelledby="alloc-history" className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 id="alloc-history" className="section-title">Allocation history</h2>
-          <Link href="/history?show=allocations" className="link text-sm">In History</Link>
+          <Link href="/history?show=allocations" className="link tap text-sm">In History</Link>
         </div>
         <div className="card grid grid-cols-2 gap-1 text-sm">
           <span className="text-muted">Income recorded</span>

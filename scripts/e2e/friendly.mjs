@@ -43,7 +43,10 @@ await attention().getByRole("button", { name: "Mark paid" }).click();
 check("ticking from the list confirms", await toast("Ticked off"));
 check("ticked, dated the day it was due", sql("select paid || ':' || paid_on from cycle_items where name = 'Rent'") === "true:2026-11-01");
 
-// 3. Log, then undo from the message.
+// 3. Log from the bar's Log button, then undo from the message.
+await p.locator("nav[aria-label=Main]").getByRole("link", { name: "Log" }).click();
+await p.waitForURL(/\/log$/); await settle();
+check("Log page opens with the amount ready", await p.evaluate(() => document.activeElement?.id === "log-amount"));
 await p.locator("#log-amount").fill("150");
 await p.getByRole("button", { name: "Log spending" }).click();
 check("logging offers Undo", await toast("Logged R150 to Groceries"));

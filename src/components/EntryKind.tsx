@@ -22,7 +22,7 @@ export function EntryKindPicker({ name, value, onChange }: { name: string; value
         {KINDS.map((k) => (
           <label
             key={k.value}
-            className={`flex min-h-10 cursor-pointer items-center justify-center rounded-md text-sm font-medium ${
+            className={`flex min-h-11 cursor-pointer items-center justify-center rounded-md text-sm font-medium ${
               value === k.value ? "bg-surface text-text shadow-sm" : "text-muted"
             }`}
           >

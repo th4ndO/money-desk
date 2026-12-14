@@ -157,7 +157,7 @@ export default async function IncomePage() {
       <section aria-labelledby="alloc-title">
         <div className="mb-2 flex items-baseline justify-between">
           <h2 id="alloc-title" className="section-title">Allocations</h2>
-          <Link href="/history?show=allocations" className="link text-sm">Full history</Link>
+          <Link href="/history?show=allocations" className="link tap text-sm">Full history</Link>
         </div>
         {allocations.length === 0 ? (
           <p className="text-muted">Nothing allocated yet.</p>

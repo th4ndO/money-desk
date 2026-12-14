@@ -53,13 +53,14 @@ check("recorded as income once", sql("select count(*) from income where source =
 check("Ready to allocate unchanged at zero", !(await p.textContent("main")).includes("Ready to allocate\nR"));
 
 // Spend R150 of it with the quick button.
+await p.goto(BASE + "/log"); await settle();
 const quick = p.getByRole("group", { name: "Quick envelope" });
 check("quick envelope buttons show", (await quick.getByRole("button").count()) >= 2);
 await p.locator("#log-envelope").selectOption({ label: "Free money" });
 await p.locator("#log-amount").fill("150");
 await p.getByRole("button", { name: "Log spending" }).click();
 check("spend from Free money logs", await toast("Logged R150 to Free money"));
-await settle();
+await p.goto(BASE + "/"); await settle();
 check("Free money bar shows R1 850 left", await has(p.locator("main"), /R1\s850/));
 
 // Bank shows R400 less than expected: unlogged spending.
@@ -82,13 +83,14 @@ sql("update settings set bank_balance_on = '2026-10-10'");
 await p.reload(); await settle();
 check("old balance asks for today's", (await card().textContent()).includes("Last checked 9 days ago") && (await card().getByRole("button").count()) === 1);
 
-// Home-screen shortcut opens with the amount focused.
+// Home-screen shortcut opens with the amount focused; old /#log shortcuts still land there.
 await p.goto(BASE + "/history"); await settle();
-await p.goto(BASE + "/#log"); await settle();
+await p.goto(BASE + "/#log");
+await p.waitForURL(/\/log$/); await settle();
 await p.waitForTimeout(300);
-check("#log focuses the amount", await p.evaluate(() => document.activeElement?.id === "log-amount"));
+check("old /#log shortcut opens the Log page, amount focused", await p.evaluate(() => document.activeElement?.id === "log-amount"));
 const manifest = await (await p.request.get(BASE + "/manifest.webmanifest")).json();
-check("manifest has the Log spending shortcut", manifest.shortcuts?.[0]?.url === "/#log");
+check("manifest has the Log spending shortcut", manifest.shortcuts?.[0]?.url === "/log");
 
 await p.goto(BASE + "/");
 await p.screenshot({ path: "/var/tmp/e2e/bank-today.png", fullPage: false });

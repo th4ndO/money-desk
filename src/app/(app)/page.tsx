@@ -3,7 +3,7 @@ import { BillRow } from "@/components/BillRow";
 import { EnvelopeBars } from "@/components/EnvelopeBars";
 import { OwedToYou } from "@/components/OwedToYou";
 import { getCycleExtras } from "@/lib/envelope-history";
-import { LogSpendForm } from "@/components/LogSpendForm";
+import { ForwardLogHash } from "@/components/ForwardLogHash";
 import { Money } from "@/components/Money";
 import { Pill } from "@/components/Pill";
 import { StartCycleButton } from "@/components/StartCycleButton";
@@ -52,15 +52,6 @@ export default async function Dashboard() {
   const { cycle, items, transactions } = bundle;
   const s = summariseCycle(cycle, items, transactions, today);
   const closed = cycle.closed_at !== null;
-  const billItems = items.filter((i) => i.kind !== "envelope");
-  const billsPlanned = billItems.reduce((t, i) => t + i.planned_cents, 0);
-  // The envelopes used most this cycle, for one-tap logging.
-  const uses = new Map<string, number>();
-  for (const t of transactions) if (t.cycle_item_id) uses.set(t.cycle_item_id, (uses.get(t.cycle_item_id) ?? 0) + 1);
-  const envelopeOptions = s.envelopes.map((e) => ({ id: e.id, name: e.name }));
-  const quick = [...envelopeOptions]
-    .sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0))
-    .slice(0, 3);
   const attention = closed
     ? []
     : needsAttention({
@@ -75,9 +66,12 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <ForwardLogHash />
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold">{cycle.name}</h1>
+          <h1 className="text-lg font-semibold">
+            <Link href={`/cycles/${cycle.id}`} className="tap hover:underline">{cycle.name}</Link>
+          </h1>
           <p className="text-sm text-muted">
             {formatShortDate(cycle.start_date)} – {formatShortDate(cycle.end_date)} ·{" "}
             {ahead ? `starts ${formatShortDate(cycle.start_date)}` : `${s.daysLeft} ${s.daysLeft === 1 ? "day" : "days"} left`}
@@ -111,20 +105,13 @@ export default async function Dashboard() {
           <p className="font-medium">Your cycle is set up. Two things to do next:</p>
           <ol className="list-decimal space-y-0.5 pl-5">
             <li><Link href="/income" className="link">Record the money you have</Link>, then give it jobs on Allocate.</li>
-            <li>Log what you spend below, as you spend it.</li>
+            <li>Each time you spend, tap <strong>Log</strong> in the middle of the bottom bar.</li>
           </ol>
-          <p><Link href="/guide" className="link">Read the two-minute guide</Link></p>
+          <p><Link href="/guide" className="link tap">Read the two-minute guide</Link></p>
         </section>
       )}
 
       <AttentionList items={attention} cycleId={cycle.id} />
-
-      {!closed && (
-        <section id="log" className="card scroll-mt-4" aria-labelledby="log-title">
-          <h2 id="log-title" className="section-title mb-3">Log spending</h2>
-          <LogSpendForm cycleId={cycle.id} envelopes={envelopeOptions} quick={quick} loans={extras.loanOptions} focusOnHash="log" />
-        </section>
-      )}
 
       {!closed && s.planned > s.pocket && (
         <Link href={`/allocate?cycle=${cycle.id}`} className="notice block text-sm">
@@ -217,37 +204,15 @@ export default async function Dashboard() {
         )}
       </section>
 
-      <section aria-labelledby="plan-title">
-        <div className="mb-1 flex items-baseline justify-between">
-          <h2 id="plan-title" className="section-title">Bills and savings</h2>
-          <span className="text-sm text-muted">
-            <Money cents={billsPlanned} /> allocated
+      <Link href={`/cycles/${cycle.id}`} className="card flex items-center justify-between gap-3 hover:border-accent">
+        <span>
+          <span className="block font-medium">All of {cycle.name}</span>
+          <span className="block text-sm text-muted">
+            {s.billsCount} bills and savings, totals, edit amounts, close the month
           </span>
-        </div>
-        <ul>
-          {billItems.map((b) => (
-            <BillRow key={b.id} item={b} today={today} readOnly={closed} />
-          ))}
-        </ul>
-      </section>
-
-      <section className="card text-sm" aria-label="Plan totals">
-        <dl className="grid grid-cols-2 gap-1">
-          <dt className="text-muted">Bills and savings</dt>
-          <dd className="text-right"><Money cents={billsPlanned} /></dd>
-          <dt className="text-muted">Envelopes</dt>
-          <dd className="text-right"><Money cents={s.envelopes.reduce((t, e) => t + e.planned, 0)} /></dd>
-          <dt className="font-semibold">Total allocated</dt>
-          <dd className="text-right font-semibold"><Money cents={s.planned} /></dd>
-          <dt className="text-muted">Pocket</dt>
-          <dd className="text-right"><Money cents={s.pocket} /></dd>
-        </dl>
-      </section>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Link href={`/cycles/${cycle.id}`} className="btn btn-secondary">Edit amounts</Link>
-        <Link href="/history" className="btn btn-secondary">History</Link>
-      </div>
+        </span>
+        <span aria-hidden className="text-muted">›</span>
+      </Link>
     </div>
   );
 }
@@ -292,8 +257,8 @@ async function NoCycle({ today }: { today: string }) {
         <section className="card space-y-2 text-sm" aria-labelledby="step3">
           <h2 id="step3" className="font-semibold">3. Then</h2>
           <p className="text-muted">
-            Your first cycle starts by itself. Record the money you have on Income, give it jobs on Allocate, and log
-            spending on Today as it happens.
+            Your first cycle starts by itself. Record the money you have on Income, give it jobs on Allocate, and tap
+            Log at the bottom each time you spend.
           </p>
         </section>
 

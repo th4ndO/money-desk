@@ -44,9 +44,14 @@ export default function GuidePage() {
       <PageHeader title="How Money Desk works" subtitle="Everything you need, in about two minutes." />
 
       <nav aria-label="On this page" className="card">
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
-          {CONTENTS.map((c) => (
-            <li key={c.id}><a href={`#${c.id}`} className="link">{c.label}</a></li>
+        <ol className="link-list text-sm">
+          {CONTENTS.map((c, i) => (
+            <li key={c.id}>
+              <a href={`#${c.id}`} className="gap-2">
+                <span className="w-5 text-muted">{i + 1}.</span>
+                <span className="link">{c.label}</span>
+              </a>
+            </li>
           ))}
         </ol>
       </nav>
@@ -74,12 +79,12 @@ export default function GuidePage() {
 
       <Section id="daily" title="Every day: log and tick">
         <Steps>
-          <li>Open <Link href="/" className="link">Today</Link>.</li>
           <li>
-            Spent something? Type the amount under <strong>Log spending</strong>, tap the envelope it came from (your
-            most-used ones are buttons), and save. Typed it wrong? Tap <strong>Undo</strong> on the message that appears.
+            Spent something? Tap the round <strong>+ Log</strong> button in the middle of the bottom bar. Type the amount,
+            tap the envelope it came from (your most-used ones are buttons), and save. Typed it wrong? Tap{" "}
+            <strong>Undo</strong> on the message that appears.
           </li>
-          <li>Paid a bill? Tap the circle next to it to tick it off.</li>
+          <li>Paid a bill? Open <Link href="/" className="link">Today</Link> and tap the box next to it to tick it off.</li>
           <li>
             Glance at <strong>Needs attention</strong>. It lists bills that are late or due soon, envelopes that are
             running low or over, and anything you&apos;ve forgotten. Late bills you already paid can all be ticked with
@@ -182,7 +187,7 @@ export default function GuidePage() {
             Cycles that already exist keep their own copy.
           </li>
           <li>
-            <strong>For one cycle only</strong>: open it on <Link href="/cycles" className="link">Cycles</Link> and edit the
+            <strong>For one cycle only</strong>: open it from <Link href="/cycles" className="link">Cycles</Link> (on More, or tap the month&apos;s name on Today) and edit the
             amounts there, or add a one-off item.
           </li>
           <li>
@@ -278,7 +283,7 @@ export default function GuidePage() {
       </Section>
 
       <p className="text-center text-sm text-muted">
-        <Link href="/" className="link">Back to Today</Link>
+        <Link href="/" className="link tap">Back to Today</Link>
       </p>
     </div>
   );

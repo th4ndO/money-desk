@@ -183,7 +183,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
         </p>
         <details>
           <summary className="link cursor-pointer">Sources</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
+          <ul className="link-list mt-2">
             {SOURCES.map((s) => (
               <li key={s.href}><a href={s.href} className="link" target="_blank" rel="noreferrer">{s.label}</a></li>
             ))}

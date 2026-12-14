@@ -97,8 +97,10 @@ check("status pill says On track", main.includes("On track"));
 await noSideScroll("dashboard");
 await shot("02-dashboard");
 
-// 5. Log a spend from the dashboard
+// 5. Log a spend: the Log button in the middle of the bottom bar
 let t0 = Date.now();
+await page.locator("nav[aria-label=Main]").getByRole("link", { name: "Log" }).click();
+await page.waitForURL(/\/log$/);
 await page.getByLabel("Amount (R)").fill("150");
 await page.getByLabel("Note").fill("Checkers");
 await page.getByRole("button", { name: "Log spending" }).click();

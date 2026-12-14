@@ -18,7 +18,7 @@ export function AttentionList({ items, cycleId }: { items: AttentionItem[]; cycl
             <span aria-hidden className={`mt-2 size-2 flex-none rounded-full ${DOT[a.tone]}`} />
             <div className="min-w-0 flex-1 space-y-1">
               <p className="font-medium">
-                {a.href ? <Link href={a.href} className="link">{a.title}</Link> : a.title}
+                {a.href ? <Link href={a.href} className="link tap">{a.title}</Link> : a.title}
               </p>
               {a.detail && <p className="text-sm text-muted">{a.detail}</p>}
               {a.itemIds && (

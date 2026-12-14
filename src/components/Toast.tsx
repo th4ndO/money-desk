@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6" aria-live="polite" role="status">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:bottom-6" aria-live="polite" role="status">
         {toast && (
           <p key={toast.id} className={`toast pointer-events-auto flex items-center gap-4 ${toast.ok ? "" : "toast-bad"}`}>
             <span>{toast.message}</span>

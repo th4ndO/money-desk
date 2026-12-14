@@ -69,7 +69,7 @@ export function ImportForm() {
     >
       <div className="space-y-1.5">
         <label htmlFor="backup-file" className="label">Backup file (.json)</label>
-        <input id="backup-file" type="file" accept="application/json,.json" onChange={onFile} className="block w-full text-sm" />
+        <input id="backup-file" type="file" accept="application/json,.json" onChange={onFile} className="input py-2.5" />
       </div>
       <input type="hidden" name="backup" value={json} />
       {preview && !preview.ok && <p className="notice notice-bad" role="alert">{preview.error}</p>}
