@@ -58,3 +58,17 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
 export function pinPepper(): string {
   return required("PIN_PEPPER", process.env.PIN_PEPPER);
 }
+
+/** Web Push. Notifications are simply unavailable until these are set. */
+export function vapidPublicKey(): string | null {
+  return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null;
+}
+
+export function vapidPrivateKey(): string | null {
+  return process.env.VAPID_PRIVATE_KEY || null;
+}
+
+/** Shared by Vercel Cron (sent as a Bearer token) and push_digest in the database. */
+export function cronSecret(): string | null {
+  return process.env.CRON_SECRET || null;
+}

@@ -3,7 +3,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { BACKUP_TABLES } from "@/lib/backup";
 import { getSettings } from "@/lib/data";
-import { isOwnerEmail } from "@/lib/env";
+import { isOwnerEmail, vapidPublicKey } from "@/lib/env";
+import type { NotifyPrefs } from "@/lib/notify";
+import { NotificationsCard } from "./NotificationsCard";
 import { ChangePinForm, FamilyPinForm, ImportForm, LoadStartingData, StartDayForm } from "./forms";
 
 export const metadata = { title: "Settings" };
@@ -28,6 +30,12 @@ export default async function SettingsPage() {
     supabase.from("cycles").select("id", { count: "exact", head: true }),
     supabase.rpc("family_list"),
   ]);
+  // Read on its own so the page still works before the notifications migration.
+  const notify = await supabase.from("settings").select("notify_details, notify_bills, notify_log, notify_bank").maybeSingle();
+  const prefs: NotifyPrefs | null =
+    notify.error || !notify.data
+      ? null
+      : { details: notify.data.notify_details, bills: notify.data.notify_bills, log: notify.data.notify_log, bank: notify.data.notify_bank };
   const members = (family.data ?? []) as { user_id: string; label: string }[];
   // The starting data is the owner's own budget, so only their account is offered it.
   const empty = isOwnerEmail(user.email) && (recurring.count ?? 0) === 0 && (cycles.count ?? 0) === 0;
@@ -46,6 +54,8 @@ export default async function SettingsPage() {
           <LoadStartingData />
         </section>
       )}
+
+      <NotificationsCard publicKey={vapidPublicKey()} prefs={prefs} />
 
       <section className="card space-y-3" aria-labelledby="cycle-title">
         <h2 id="cycle-title" className="font-semibold">Cycles</h2>

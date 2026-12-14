@@ -68,15 +68,14 @@ check("spots R400 not logged", await has(card(), /R400\s*less than/));
 await card().getByRole("button", { name: "Log as unplanned spending" }).click();
 check("unlogged spending recorded", await toast("Logged R400 as unplanned spending"));
 await settle();
-check("bank matches again", (await card().textContent()).includes("Matches your bank"));
+check("bank matches again", await has(card(), /Matches your bank/));
 
 // R300 extra, sent to Ready to allocate instead.
 await enter(expected + 2000 - 150 - 400 + 300);
 await card().getByRole("button", { name: "Ready to allocate" }).click();
 check("extra goes to Ready to allocate", await toast("R300 is now ready to allocate"));
 await settle();
-const main = await p.textContent("main");
-check("Ready to allocate card shows R300 and bank matches", main.includes("R300") && (await card().textContent()).includes("Matches your bank"));
+check("Ready to allocate card shows R300 and bank matches", (await has(card(), /Matches your bank/)) && (await p.textContent("main")).includes("R300"));
 
 // A stale balance doesn't offer buttons.
 sql("update settings set bank_balance_on = '2026-10-10'");

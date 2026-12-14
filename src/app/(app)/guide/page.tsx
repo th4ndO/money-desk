@@ -253,6 +253,18 @@ export default function GuidePage() {
             <p><strong>Android</strong>: open it in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</p>
             <p>After an update, close the app completely and open it again to get the new version.</p>
           </Q>
+          <Q q="Can Money Desk remind me?">
+            <p>
+              Yes. On <Link href="/settings#notifications" className="link">Settings</Link>, tap{" "}
+              <strong>Turn on notifications</strong>. You&apos;ll get one short note around 7am on days something needs you:
+              bills due, nothing logged for 3 days, the Sunday bank check, or a new cycle. Tap <strong>Send a test</strong> to
+              check it works.
+            </p>
+            <p>
+              On iPhone, add Money Desk to your Home Screen first and turn notifications on from there. By default the lock
+              screen shows only how many bills are due, not their names or amounts.
+            </p>
+          </Q>
           <Q q="Can someone else see my money?">
             <p>
               No. Each person&apos;s PIN opens their own Money Desk, and nobody else&apos;s. Change your PIN in{" "}

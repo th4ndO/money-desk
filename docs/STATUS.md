@@ -62,3 +62,18 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
   reserve, personal → Personal envelope, tax → a reserve named "Tax" if there is one).
 - Logic: `src/lib/split.ts` (unit tested). Browser tests: `scripts/e2e/split.mjs` (21 checks,
   fake today 2026-12-12).
+
+## Notifications (Dec 2026)
+
+- Web Push, free (no third-party service). Settings → Notifications: turn on per device, send a test,
+  choose what to hear about. Default lock-screen text has counts only, no bill names or amounts.
+- Daily Vercel Cron `/api/notify` ("11 5 * * *" UTC, about 07:00–08:00 SAST on Hobby): bills overdue,
+  due today or tomorrow; nothing logged for 3 days; Sunday bank check if it's a week old; new cycle
+  start; an ended cycle left open (Sundays and a new cycle's first days). One message per person per day.
+- No service-role key: the cron sends `CRON_SECRET` to `push_digest()`, which checks its SHA-256 hash
+  in `private.push_key` and returns only what the messages need. Dead devices (404/410) are removed.
+- Needs, on Vercel: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`; in the database:
+  migration `20261214090000_push_notifications.sql` and the secret's hash in `private.push_key`.
+- iPhone: works only from the Home Screen app (iOS 16.4+).
+- Logic: `src/lib/notify.ts` (unit tested). Browser tests: `scripts/e2e/notify.mjs` (21 checks, a fake
+  push service that decrypts the messages; fake today 2026-12-20).

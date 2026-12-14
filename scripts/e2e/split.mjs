@@ -29,6 +29,7 @@ insert into public.transactions (user_id, cycle_id, cycle_item_id, amount_cents,
 insert into public.income (user_id, amount_cents, date, source) values ('${sub}', 750000, '2026-11-23', 'Client');
 insert into public.allocations (user_id, cycle_id, amount_cents, date) values ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', 750000, '2026-11-23');
 insert into public.reserves (id, user_id, name, balance_cents) values ('cccccccc-0000-4000-8000-000000000001', '${sub}', 'Savings', 200000);
+insert into public.settings (user_id) values ('${sub}') on conflict (user_id) do nothing;
 update public.settings set bank_balance_cents = 470000, bank_balance_on = '2026-12-12';
 `);
 
