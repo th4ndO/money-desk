@@ -56,7 +56,7 @@ export function EnvelopeBars({
               <span>{over ? "over" : "left"}</span>
             </div>
             <div
-              className={`bar mt-2 ${over ? "bar-over" : ""}`}
+              className={`bar mt-2 ${over ? "bar-over" : used >= 80 ? "bar-low" : ""}`}
               role="meter"
               aria-label={`${e.name}: ${used}% used`}
               aria-valuemin={0}

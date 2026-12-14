@@ -4,6 +4,7 @@ import { EnvelopeBars } from "@/components/EnvelopeBars";
 import { OwedToYou } from "@/components/OwedToYou";
 import { getCycleExtras } from "@/lib/envelope-history";
 import { ForwardLogHash } from "@/components/ForwardLogHash";
+import { CountUp } from "@/components/CountUp";
 import { Money } from "@/components/Money";
 import { Pill } from "@/components/Pill";
 import { StartCycleButton } from "@/components/StartCycleButton";
@@ -52,6 +53,7 @@ export default async function Dashboard() {
   const { cycle, items, transactions } = bundle;
   const s = summariseCycle(cycle, items, transactions, today);
   const closed = cycle.closed_at !== null;
+  const spentPct = s.pocket > 0 ? Math.min(100, Math.max(0, Math.round((s.spent / s.pocket) * 100))) : 0;
   const attention = closed
     ? []
     : needsAttention({
@@ -73,8 +75,9 @@ export default async function Dashboard() {
             <Link href={`/cycles/${cycle.id}`} className="tap hover:underline">{cycle.name}</Link>
           </h1>
           <p className="text-sm text-muted">
-            {formatShortDate(cycle.start_date)} – {formatShortDate(cycle.end_date)} ·{" "}
-            {ahead ? `starts ${formatShortDate(cycle.start_date)}` : `${s.daysLeft} ${s.daysLeft === 1 ? "day" : "days"} left`}
+            {formatShortDate(cycle.start_date)} – {formatShortDate(cycle.end_date)}
+            {ahead && ` · starts ${formatShortDate(cycle.start_date)}`}
+            {closed && !ahead && " · closed"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -90,12 +93,25 @@ export default async function Dashboard() {
         </p>
       )}
 
-      <section aria-labelledby="left-label">
-        <p id="left-label" className="text-sm text-muted">Left in pocket</p>
-        <p className="mt-1 text-5xl font-semibold tracking-tight">
-          <Money cents={s.left} signed />
+      <section className="hero" aria-labelledby="left-label">
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <p id="left-label" className="text-sm font-medium text-white/85">Left in pocket</p>
+          {!closed && !ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
+        </div>
+        <p className="relative z-10 mt-2 text-5xl font-semibold tracking-tight">
+          <CountUp cents={s.left} signed />
         </p>
-        <p className="mt-1 text-sm text-muted">
+        <div
+          className="bar relative z-10 mt-4"
+          role="meter"
+          aria-label="Share of the pocket spent"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={spentPct}
+        >
+          <span style={{ width: `${spentPct}%` }} />
+        </div>
+        <p className="relative z-10 mt-2 text-sm text-white/85">
           <Money cents={s.spent} /> spent of <Money cents={s.pocket} />
         </p>
       </section>

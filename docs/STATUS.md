@@ -88,3 +88,14 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 - Every tap target is at least 44px (buttons, ticks via a larger hit area, expandable rows, checkbox
   lines, link lists, back links). Audited at 375px and 320px wide: no small targets, no inputs under
   16px (no iPhone zoom), no sideways scroll, nothing hidden behind the bar.
+
+## Look and feel (Dec 2026)
+
+- Indigo → violet → magenta gradient for the big moments: the "Left in pocket" card on Today (with a
+  spent bar and a count-up number), the Log button, primary buttons, ticks. Frosted bottom bar.
+  Coloured icon tiles on More. Envelope bars turn amber at 80% used, red when over.
+- Motion: sections ease in, bars grow, ticks pop, messages slide up, buttons press in. All of it is
+  switched off by the phone's Reduce Motion setting.
+- iPhone fix: date fields were wider and taller than other fields and stuck out of their cards.
+  Every field now has the same height, and grid columns shrink instead of overflowing. The audit
+  script now checks that no control sticks out of its card.
