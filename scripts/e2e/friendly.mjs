@@ -85,7 +85,7 @@ await shot("guide");
 const nav = await p.locator("nav[aria-label=Main]").textContent();
 check("bottom bar has History, not Recurring", nav.includes("History") && !nav.includes("Recurring"));
 await p.goto(BASE + "/more"); await settle();
-check("More lists the guide and Recurring", (await seen("How Money Desk works")) && (await seen("Recurring")));
+check("More lists the guide and Recurring", (await seen("Guide")) && (await seen("Recurring")));
 
 await b.close();
 const passed = results.filter(Boolean).length;

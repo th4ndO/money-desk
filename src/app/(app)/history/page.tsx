@@ -23,7 +23,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
 
   return (
     <div className="space-y-4">
-      <PageHeader title="History" subtitle="Every rand in and out. Undo or delete anything entered by mistake." />
+      <PageHeader title="History" subtitle="Every rand in and out." />
       <nav aria-label="Filter" className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link
@@ -38,8 +38,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
       </nav>
       <HistoryList entries={entries} empty="Nothing here yet." />
       <p className="text-xs text-muted">
-        Bills show when they were ticked as paid; untick them on the cycle page. Undoing an allocation takes the money
-        back out of where it went.
+        Untick bills on the cycle page.
       </p>
     </div>
   );

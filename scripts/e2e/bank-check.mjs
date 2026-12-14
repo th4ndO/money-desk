@@ -43,7 +43,7 @@ check("R0 shows everything as missing", expected > 0, `expects R${expected}`);
 
 // R2 000 more than expected.
 await enter(expected + 2000);
-check("finds R2 000 the app doesn't know about", await has(card(), /R2\s000\s*in your bank/));
+check("finds R2 000 the app doesn't know about", await has(card(), /R2\s000\s*extra in your bank/));
 await card().getByRole("button", { name: "Put in Free money" }).click();
 check("Free money confirms", await toast("R2 000 is in your Free money envelope"));
 await settle();

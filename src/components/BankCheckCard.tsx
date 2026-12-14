@@ -40,8 +40,7 @@ export function BankCheckCard({
 
       {!fresh && (
         <p className="text-sm text-muted">
-          Type in what your banking app shows right now. Money Desk will tell you if there&apos;s money it doesn&apos;t know
-          about, or spending you didn&apos;t log.
+          Enter what your banking app shows.
         </p>
       )}
 
@@ -69,11 +68,10 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
         <div className="space-y-1">
           <p>
             <Money cents={gap} className="text-xl font-semibold" />{" "}
-            <span>in your bank that Money Desk doesn&apos;t know about.</span>
+            <span>extra in your bank.</span>
           </p>
           <p className="text-sm text-muted">
-            Give it a job: put it in a {FREE_MONEY} envelope to spend and track, or add it to Ready to allocate and split
-            it across envelopes yourself.
+            Give it a job.
           </p>
         </div>
       ) : (
@@ -82,8 +80,7 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
             <Money cents={-gap} className="text-xl font-semibold text-bad" /> <span>less than Money Desk expects.</span>
           </p>
           <p className="text-sm text-muted">
-            Usually that&apos;s spending that wasn&apos;t logged. Log it below against the right envelope and check again,
-            or record it all as unplanned spending.
+            Probably spending you didn&apos;t log.
           </p>
         </div>
       )}
@@ -108,7 +105,7 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
       )}
 
       <details>
-        <summary className="text-sm text-muted hover:text-text">How this is worked out</summary>
+        <summary className="text-sm text-muted hover:text-text">The sums</summary>
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-1 text-sm">
           <dt className="font-semibold">In your bank</dt>
           <dd className="text-right font-semibold"><Money cents={balance} /></dd>
@@ -122,8 +119,7 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
           <dd className="text-right font-semibold"><Money cents={gap} signed /></dd>
         </dl>
         <p className="mt-2 text-xs text-muted">
-          Reserves count as being in this account. If your savings sit in a separate account, the difference will show up
-          here.
+          Reserves count as being in this account.
         </p>
       </details>
     </div>

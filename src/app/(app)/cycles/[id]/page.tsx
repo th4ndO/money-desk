@@ -50,8 +50,8 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
         </header>
         <p className="notice mt-4 text-sm">
           {closed
-            ? "This cycle is closed and read-only. Reopen it at the bottom of the page to change anything."
-            : <>Changes here affect <strong>{cycle.name}</strong> only. To change future cycles, edit <Link href="/recurring" className="link">Recurring</Link>.</>}
+            ? "Closed. Reopen it at the bottom to make changes."
+            : <>Changes affect {cycle.name} only. Future months: <Link href="/recurring" className="link">Recurring</Link>.</>}
         </p>
       </div>
 
@@ -71,8 +71,8 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
 
       {!closed && s.planned > s.pocket && (
         <p className="notice text-sm">
-          <Money cents={s.planned - s.pocket} /> of this plan isn&apos;t funded yet.{" "}
-          <Link href={`/allocate?cycle=${cycle.id}`} className="link">Fund it from income</Link>
+          <Money cents={s.planned - s.pocket} /> of the plan isn&apos;t funded.{" "}
+          <Link href={`/allocate?cycle=${cycle.id}`} className="link">Fund it</Link>
         </p>
       )}
       {!closed && (

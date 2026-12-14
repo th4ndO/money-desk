@@ -88,8 +88,7 @@ export default async function Dashboard() {
 
       {ahead && (
         <p className="notice text-sm">
-          {covering.name} is closed, so this is {cycle.name}, which starts {formatShortDate(cycle.start_date)}. Spending
-          you log now is dated {formatShortDate(cycle.start_date)}.
+          {covering.name} is closed. New spending is dated {formatShortDate(cycle.start_date)}.
         </p>
       )}
 
@@ -118,10 +117,10 @@ export default async function Dashboard() {
 
       {lastEntryOn === null && !closed && (
         <section className="notice space-y-1 text-sm" aria-label="First steps">
-          <p className="font-medium">Your cycle is set up. Two things to do next:</p>
+          <p className="font-medium">Two things to do next:</p>
           <ol className="list-decimal space-y-0.5 pl-5">
-            <li><Link href="/income" className="link">Record the money you have</Link>, then give it jobs on Allocate.</li>
-            <li>Each time you spend, tap <strong>Log</strong> in the middle of the bottom bar.</li>
+            <li><Link href="/income" className="link">Add your money</Link>, then allocate it.</li>
+            <li>Tap <strong>Log</strong> each time you spend.</li>
           </ol>
           <p><Link href="/guide" className="link tap">Read the two-minute guide</Link></p>
         </section>
@@ -131,15 +130,15 @@ export default async function Dashboard() {
 
       {!closed && s.planned > s.pocket && (
         <Link href={`/allocate?cycle=${cycle.id}`} className="notice block text-sm">
-          <Money cents={s.planned - s.pocket} /> of this cycle&apos;s plan isn&apos;t funded yet.{" "}
-          <span className="link">Fund it from income</span>
+          <Money cents={s.planned - s.pocket} /> of the plan isn&apos;t funded.{" "}
+          <span className="link">Fund it</span>
         </Link>
       )}
 
       {ready !== 0 && (
         <Link href={`/allocate?cycle=${cycle.id}`} className={`card flex items-center justify-between gap-3 ${ready < 0 ? "border-bad" : "border-accent"}`}>
           <span>
-            <span className="block text-sm text-muted">{ready > 0 ? "Ready to allocate" : "Allocated more than recorded income"}</span>
+            <span className="block text-sm text-muted">{ready > 0 ? "Ready to allocate" : "Over-allocated"}</span>
             <Money cents={ready} signed className="text-xl font-semibold" />
           </span>
           <span className="btn btn-primary btn-sm">{ready > 0 ? "Allocate" : "Review"}</span>
@@ -155,9 +154,9 @@ export default async function Dashboard() {
             <span className="block font-medium">Save &amp; spend</span>
             <span className="block text-sm text-muted">
               {bank.balance !== null ? (
-                <>How much of your <Money cents={bank.balance} /> to save, keep and spend</>
+                <>Split your <Money cents={bank.balance} /></>
               ) : (
-                "How much of your money to save, keep and spend"
+                "Split your money"
               )}
             </span>
           </span>
@@ -210,7 +209,7 @@ export default async function Dashboard() {
       <section aria-labelledby="env-title">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 id="env-title" className="section-title">Envelopes</h2>
-          <span className="text-sm text-muted">Tap one to log or see history</span>
+          <span className="text-sm text-muted">Tap to log</span>
         </div>
         <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} />
         {s.unplannedSpent > 0 && (
@@ -224,7 +223,7 @@ export default async function Dashboard() {
         <span>
           <span className="block font-medium">All of {cycle.name}</span>
           <span className="block text-sm text-muted">
-            {s.billsCount} bills and savings, totals, edit amounts, close the month
+            Bills, totals, edits
           </span>
         </span>
         <span aria-hidden className="text-muted">›</span>
@@ -247,7 +246,7 @@ async function NoCycle({ today }: { today: string }) {
         <header>
           <h1 className="text-2xl font-semibold tracking-tight">Welcome to Money Desk</h1>
           <p className="mt-1 text-muted">
-            Plan each month&apos;s money before you spend it. Setting up takes about two minutes.{" "}
+            Plan your money before you spend it.{" "}
             <Link href="/guide" className="link">How it works</Link>
           </p>
         </header>
@@ -255,8 +254,7 @@ async function NoCycle({ today }: { today: string }) {
         <section className="card space-y-3" aria-labelledby="step1">
           <h2 id="step1" className="font-semibold">1. When does your money month start?</h2>
           <p className="text-sm text-muted">
-            Usually the day you get paid. A cycle runs from that day to the day before it next month, and is named after
-            the month it ends in.
+            Usually payday.
           </p>
           <StartDayForm day={settings.cycle_start_day} />
         </section>
@@ -264,8 +262,7 @@ async function NoCycle({ today }: { today: string }) {
         <section className="card space-y-3" aria-labelledby="step2">
           <h2 id="step2" className="font-semibold">2. What does a normal month cost you?</h2>
           <p className="text-sm text-muted">
-            <strong>Bills</strong> are paid once on a set day. <strong>Envelopes</strong> are money you spend bit by bit,
-            like groceries. Type a rough monthly amount; you can change it any time.
+            <strong>Bills</strong> are paid once. <strong>Envelopes</strong> are spent bit by bit. Rough amounts are fine.
           </p>
           <StarterForm />
         </section>
@@ -273,8 +270,7 @@ async function NoCycle({ today }: { today: string }) {
         <section className="card space-y-2 text-sm" aria-labelledby="step3">
           <h2 id="step3" className="font-semibold">3. Then</h2>
           <p className="text-muted">
-            Your first cycle starts by itself. Record the money you have on Income, give it jobs on Allocate, and tap
-            Log at the bottom each time you spend.
+            Add your money, allocate it, and tap Log when you spend.
           </p>
         </section>
 

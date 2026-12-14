@@ -59,7 +59,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Wish list" subtitle="Things you'd like to buy, and what they cost." />
+      <PageHeader title="Wish list" subtitle="Things to buy one day." />
 
       <section className="grid grid-cols-2 gap-3">
         <div className="card">
@@ -77,9 +77,8 @@ export default async function WishlistPage() {
       </section>
       {covered.length > 0 && (
         <p className="notice text-sm">
-          Your unallocated money could cover {covered.map((i) => i.name).join(", ")} (taking the ones you need most
-          first). To buy one, <Link href="/allocate" className="link">allocate</Link> the money to an envelope, then log
-          the spend.
+          Your unallocated money could cover {covered.map((i) => i.name).join(", ")}.{" "}
+          <Link href="/allocate" className="link">Allocate</Link> it, then log the spend.
         </p>
       )}
 

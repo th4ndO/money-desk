@@ -1,48 +1,48 @@
 @import "tailwindcss";
 
 /*
- * Indigo-violet accent with a gradient for the big moments (Left in pocket,
- * the Log button, primary buttons). Green / amber / red are kept for status.
+ * Green: a deep emerald-to-teal gradient for the big moments (Left in pocket,
+ * the Log button, primary buttons, ticks). Amber and red are kept for warnings.
  * Light and dark follow the system setting.
  */
 :root {
-  --bg: #f4f5fb;
+  --bg: #f2f7f4;
   --surface: #ffffff;
-  --surface-2: #f0f1fa;
-  --text: #15161d;
-  --muted: #646979;
-  --border: #e3e5ef;
-  --accent: #4f46e5;
-  --accent-2: #9333ea;
-  --accent-soft: #eceafd;
+  --surface-2: #edf4ef;
+  --text: #0f1a14;
+  --muted: #5b6a61;
+  --border: #dce7e0;
+  --accent: #047857;
+  --accent-2: #0f766e;
+  --accent-soft: #dff3e9;
   --accent-text: #ffffff;
-  --grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
-  --glow: 0 8px 24px rgb(79 70 229 / 0.35);
-  --shadow: 0 1px 2px rgb(21 22 29 / 0.04), 0 4px 16px rgb(21 22 29 / 0.06);
+  --grad: linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%);
+  --glow: 0 8px 24px rgb(4 120 87 / 0.3);
+  --shadow: 0 1px 2px rgb(15 26 20 / 0.04), 0 4px 16px rgb(15 26 20 / 0.06);
   --good: #15803d;
-  --good-bg: #e3f6ea;
+  --good-bg: #dcfce7;
   --warn: #b45309;
   --warn-bg: #fdf0d9;
   --bad: #c62828;
   --bad-bg: #fde6e4;
-  --focus: #4f46e5;
+  --focus: #047857;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c0d13;
-    --surface: #161823;
-    --surface-2: #1d2030;
-    --text: #eef0f7;
-    --muted: #9ba1b6;
-    --border: #262a3b;
-    --accent: #8b8cff;
-    --accent-2: #c084fc;
-    --accent-soft: #23234a;
-    --accent-text: #0c0d13;
-    --grad: linear-gradient(135deg, #5b5bf6 0%, #8b5cf6 55%, #d946ef 100%);
-    --glow: 0 8px 28px rgb(124 92 246 / 0.45);
+    --bg: #09110d;
+    --surface: #111b16;
+    --surface-2: #17241d;
+    --text: #eaf4ee;
+    --muted: #93a79b;
+    --border: #213129;
+    --accent: #34d399;
+    --accent-2: #2dd4bf;
+    --accent-soft: #123024;
+    --accent-text: #052016;
+    --grad: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+    --glow: 0 8px 28px rgb(16 185 129 / 0.3);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
     --good: #4ade80;
     --good-bg: #12301e;
@@ -50,7 +50,7 @@
     --warn-bg: #33270b;
     --bad: #f87171;
     --bad-bg: #3b1515;
-    --focus: #8b8cff;
+    --focus: #34d399;
     color-scheme: dark;
   }
 }
@@ -432,7 +432,7 @@ body {
   }
   select.input {
     padding-right: 2rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239ba1b6' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2393a79b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.6rem center;
     background-size: 1.1rem;

@@ -93,8 +93,7 @@ export default async function IncomePage() {
         </div>
         <Link href="/allocate" className="btn btn-primary">Allocate</Link>
         <p className="w-full text-sm text-muted">
-          Not sure how to split it? <Link href="/split?mode=received" className="link">Save &amp; spend</Link> works out what to save,
-          keep for bills and spend.
+          Not sure how to split it? Try <Link href="/split?mode=received" className="link">Save &amp; spend</Link>.
         </p>
       </section>
 
@@ -136,12 +135,11 @@ export default async function IncomePage() {
               </ul>
             </details>
             <p className="text-xs text-muted">
-              Assumes your bank balance includes this cycle&apos;s pocket. Future cycles are worked out from Recurring, so
-              changes like the gym ending or rent starting are counted. Mark reserves as spendable on the Reserves page.
+              Future cycles use your Recurring amounts.
             </p>
           </>
         ) : (
-          <p className="text-muted">Enter your bank balance below to see how many cycles you can cover.</p>
+          <p className="text-muted">Enter your bank balance to see how long it lasts.</p>
         )}
         <BalanceForm balance={settings.bank_balance_cents} on={settings.bank_balance_on} today={today} />
         {settings.bank_balance_on && (

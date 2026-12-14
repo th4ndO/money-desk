@@ -53,7 +53,7 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "overdue",
       tone: "bad",
       title: overdue.length === 1 ? `${overdue[0].name} was due ${formatShortDate(overdue[0].due_date!)}` : `${overdue.length} bills were due before today`,
-      detail: `${overdue.length === 1 ? "" : `${names(overdue)}: `}${formatZAR(total)}. Already paid? Tick ${overdue.length === 1 ? "it" : "them"} off.`,
+      detail: `${overdue.length === 1 ? "" : `${names(overdue)}: `}${formatZAR(total)}. Paid? Tick ${overdue.length === 1 ? "it" : "them"} off.`,
       itemIds: overdue.map((b) => b.id),
     });
   }
@@ -75,9 +75,9 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
 
   for (const e of i.envelopes) {
     if (e.remaining < 0) {
-      out.push({ kind: "envelope-over", tone: "bad", title: `${e.name} is ${formatZAR(-e.remaining)} over`, detail: "Move money in from another envelope or from Ready to allocate.", href: "/allocate" });
+      out.push({ kind: "envelope-over", tone: "bad", title: `${e.name} is ${formatZAR(-e.remaining)} over`, detail: "Move money in.", href: "/allocate" });
     } else if (e.planned > 0 && e.remaining > 0 && e.remaining <= e.planned * 0.2 && i.daysLeft > SOON_DAYS) {
-      out.push({ kind: "envelope-low", tone: "warn", title: `${e.name}: ${formatZAR(e.remaining)} left`, detail: `That has to last ${i.daysLeft} days.` });
+      out.push({ kind: "envelope-low", tone: "warn", title: `${e.name}: ${formatZAR(e.remaining)} left`, detail: `${i.daysLeft} days to go.` });
     }
   }
 
@@ -87,7 +87,7 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "close-previous",
       tone: "info",
       title: `${month} has ended`,
-      detail: "Look over how it went and close it, so nothing more lands in it by mistake.",
+      detail: "Review and close it.",
       href: `/cycles/${i.unclosedPrevious.id}`,
     });
   }
@@ -98,7 +98,7 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "quiet",
       tone: "info",
       title: i.lastEntryOn ? `Nothing logged since ${formatShortDate(i.lastEntryOn)}` : "Nothing logged this cycle yet",
-      detail: "Catch up in one step: type your bank balance into Check against bank.",
+      detail: "Catch up: check against your bank.",
       href: "#bank",
     });
   }

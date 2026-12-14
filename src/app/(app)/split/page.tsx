@@ -37,7 +37,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Save & spend" subtitle="Type an amount. See what to keep for bills, what to save and what's yours to spend." />
+      <PageHeader title="Save & spend" subtitle="What to keep, save and spend." />
 
       <form method="get" className="card space-y-4" aria-label="Amount to split">
         <fieldset className="grid grid-cols-2 gap-2">
@@ -53,17 +53,17 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
           <label htmlFor="amount" className="label">Amount (R)</label>
           <input id="amount" name="amount" inputMode="decimal" defaultValue={amount ? centsToInput(amount) : raw} required className="input money text-lg" placeholder="4 700" />
           {badAmount && <p className="text-sm text-bad">Enter an amount like 4700 or 4 700.50.</p>}
-          <p className="text-xs text-muted">For money in your account, use only your everyday account, not money already in a savings account.</p>
+          <p className="text-xs text-muted">Use your everyday account only.</p>
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="tax" defaultChecked={setAsideTax} className="mt-1" />
-          <span>Set aside {TAX_RATE * 100}% for tax first <span className="text-muted">(freelance income just received)</span></span>
+          <span>Set aside {TAX_RATE * 100}% for tax first <span className="text-muted">(freelance income)</span></span>
         </label>
         <button type="submit" className="btn btn-primary w-full">Work it out</button>
       </form>
 
       {!ctx.cycle && (
-        <p className="notice text-sm">There&apos;s no cycle in use, so this can&apos;t see your bills and envelopes. Start one on Today for a split that fits your plan.</p>
+        <p className="notice text-sm">No cycle in use, so bills aren&apos;t counted.</p>
       )}
 
       {r && amount && (
@@ -74,8 +74,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
 
           {r.shortfall > 0 && (
             <p className="notice notice-bad text-sm">
-              This doesn&apos;t cover what your plan still needs. You&apos;re <Money cents={r.shortfall} /> short, so nothing is
-              left to save or spend yet. Cut an envelope or wait for the next payment before spending on extras.
+              <Money cents={r.shortfall} /> short of your plan. Nothing to save or spend yet.
             </p>
           )}
 
@@ -153,8 +152,8 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
             </section>
           ) : mode === "have" && r.save > 0 ? (
             <p className="notice text-sm">
-              To act on it, move {formatZAR(r.save)} to your savings account today, then add it to a pot on{" "}
-              <Link href="/reserves" className="link">Reserves</Link>. Saving first means it doesn&apos;t get spent by accident.
+              Today, move {formatZAR(r.save)} to your savings account and add it on{" "}
+              <Link href="/reserves" className="link">Reserves</Link>.
             </p>
           ) : null}
         </section>
@@ -163,23 +162,13 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
       <section className="space-y-3 text-sm" aria-labelledby="how-title">
         <h2 id="how-title" className="section-title">How it works</h2>
         <ol className="list-decimal space-y-2 pl-5">
-          <li><strong>Needs first.</strong> Bills and everyday envelopes your plan already counts on are kept aside.</li>
-          <li>
-            <strong>Pay yourself first.</strong> Of what&apos;s left, savings come before treats. The 50/30/20 rule gives 20 to
-            savings and 30 to wants, so 40% of the free money is saved.
-          </li>
-          <li>
-            <strong>Emergency fund first.</strong> Until your savings cover one month of essentials, half the free money is
-            saved. The goal is 3 to 6 months; with freelance income, aim for 6.
-          </li>
-          <li>
-            <strong>Tax, if it applies.</strong> Freelance income over R99 000 a year is taxed and paid as provisional tax.
-            Setting {TAX_RATE * 100}% aside covers the lowest bracket. Check your real rate with SARS or a tax practitioner.
-          </li>
+          <li><strong>Needs first.</strong> Bills and everyday envelopes are kept aside.</li>
+          <li><strong>Then save.</strong> 40% of what&apos;s left (50/30/20 rule).</li>
+          <li><strong>Emergency fund.</strong> Half is saved until you have one month of essentials. Aim for 6.</li>
+          <li><strong>Tax.</strong> {TAX_RATE * 100}% covers the lowest bracket. Check with SARS.</li>
         </ol>
         <p className="text-muted">
-          These are guidelines, not rules. If rent takes more than half your income, the split will be tighter, and that&apos;s
-          normal. Savings here means your Reserves.
+          Guidelines, not rules. Savings means your Reserves.
         </p>
         <details>
           <summary className="link cursor-pointer">Sources</summary>

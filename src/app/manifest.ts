@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f7f7f5",
-    theme_color: "#0f6e3f",
+    background_color: "#f2f7f4",
+    theme_color: "#047857",
     // Long-press the home-screen icon to jump straight to logging.
     shortcuts: [
       { name: "Log spending", short_name: "Log", url: "/log", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

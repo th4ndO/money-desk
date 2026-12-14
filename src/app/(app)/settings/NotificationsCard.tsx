@@ -87,25 +87,22 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
     <section id="notifications" className="card scroll-mt-4 space-y-3" aria-labelledby="notify-title">
       <h2 id="notify-title" className="font-semibold">Notifications</h2>
       <p className="text-sm text-muted">
-        One short note around 7am, only on days something needs you: bills due today or tomorrow, nothing logged for 3
-        days, the weekly bank check on Sundays, and a new cycle starting.
+        One note around 7am, only when something needs you.
       </p>
 
       {!publicKey || !prefs ? (
-        <p className="notice text-sm">Notifications aren&apos;t switched on for Money Desk yet.</p>
+        <p className="notice text-sm">Not set up yet.</p>
       ) : state === "loading" ? (
         <p className="text-sm text-muted">Checking this device…</p>
       ) : state === "ios-install" ? (
         <p className="notice text-sm">
-          On iPhone, add Money Desk to your Home Screen first: tap Share, then <strong>Add to Home Screen</strong>. Open it
-          from there and come back to this page.
+          First tap Share, then <strong>Add to Home Screen</strong>, and open it from there.
         </p>
       ) : state === "unsupported" ? (
-        <p className="notice text-sm">This browser can&apos;t show notifications. Try Chrome on Android, or Safari from the Home Screen on iPhone.</p>
+        <p className="notice text-sm">This browser can&apos;t show notifications.</p>
       ) : state === "blocked" ? (
         <p className="notice text-sm">
-          Notifications are blocked for Money Desk on this device. Allow them in your phone&apos;s or browser&apos;s settings, then
-          reload this page.
+          Blocked. Allow them in your phone&apos;s settings, then reload.
         </p>
       ) : state === "on" ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -126,13 +123,13 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
       {publicKey && prefs && (
         <ActionForm action={saveNotifyPrefs} className="space-y-2 border-t border-border pt-3" aria-label="What to be told about">
           <p className="label">Tell me about</p>
-          <Check name="bills" label="Bills due today or tomorrow, and overdue ones" on={prefs.bills} />
+          <Check name="bills" label="Bills due soon" on={prefs.bills} />
           <Check name="log" label="Nothing logged for 3 days" on={prefs.log} />
-          <Check name="bank" label="The weekly bank check (Sundays)" on={prefs.bank} />
+          <Check name="bank" label="Sunday bank check" on={prefs.bank} />
           <Check
             name="details"
             label="Show bill names and amounts"
-            hint="Off: the lock screen only says how many bills are due, so nobody glancing at your phone sees your money."
+            hint="Off keeps amounts off your lock screen."
             on={prefs.details}
           />
           <SubmitButton className="btn btn-secondary btn-sm" pending="Saving…">Save</SubmitButton>

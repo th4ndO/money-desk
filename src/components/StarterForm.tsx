@@ -40,7 +40,7 @@ export function StarterForm() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">Leave a row blank to skip it. You can rename, change or add more later on Recurring.</p>
+      <p className="text-xs text-muted">Leave blank to skip. Change it later on Recurring.</p>
       <SubmitButton className="btn btn-primary w-full" pending="Adding…">Add these and start</SubmitButton>
     </ActionForm>
   );

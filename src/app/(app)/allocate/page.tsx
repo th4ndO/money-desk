@@ -92,13 +92,13 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
   }
   return (
     <div className="space-y-6">
-      <PageHeader title="Allocate" subtitle="Give money that came in a job." />
+      <PageHeader title="Allocate" subtitle="Give new money a job." />
 
       <section className="card">
         <p className="text-sm text-muted">Ready to allocate</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
         <p className="mt-1 text-sm text-muted">
-          All income you&apos;ve recorded, minus what you&apos;ve already allocated.{" "}
+          Income not yet given a job.{" "}
           <Link href="/income" className="link">Record income</Link>
         </p>
       </section>
@@ -121,8 +121,8 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
       {ready <= 0 ? (
         <p className="notice">
           {ready < 0
-            ? "You've allocated more than the income you've recorded. Record the missing income, or undo an allocation on the Income page."
-            : "Nothing to allocate yet. Record income first, then come back here to share it out."}
+            ? "You've allocated more than you recorded. Add income or undo an allocation."
+            : "Nothing to allocate. Record income first."}
         </p>
       ) : (
         <AllocateForm ready={ready} groups={groups} today={today} />
@@ -160,9 +160,7 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
       </section>
 
       <p className="text-sm text-muted">
-        Funding the plan raises the cycle&apos;s pocket only, so items stay as planned. Adding to an item raises that item
-        and the pocket together (a top-up). Adding to a reserve raises its balance. You can undo any allocation on the
-        Income page.
+        Undo any allocation on the Income page.
       </p>
     </div>
   );

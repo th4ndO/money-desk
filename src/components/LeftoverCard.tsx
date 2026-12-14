@@ -29,12 +29,12 @@ export function LeftoverCard({
       {left > 0 && !carried && (
         <ActionForm action={carryOverLeftover} className="flex items-center justify-between gap-3">
           <input type="hidden" name="cycle_id" value={cycleId} />
-          <p className="text-sm text-muted">Still in your account. Give it a new job?</p>
+          <p className="text-sm text-muted">Give it a new job?</p>
           <SubmitButton className="btn btn-secondary btn-sm" pending="Moving…">Add to Ready to allocate</SubmitButton>
         </ActionForm>
       )}
       {left > 0 && carried && <p className="text-sm text-muted">Already added to Ready to allocate.</p>}
-      {left < 0 && <p className="text-sm text-muted">{month} spent more than its pocket.</p>}
+      {left < 0 && <p className="text-sm text-muted">Spent more than planned.</p>}
       {left === 0 && <p className="text-sm text-muted">Every rand was used.</p>}
     </section>
   );

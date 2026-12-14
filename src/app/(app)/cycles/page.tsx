@@ -22,7 +22,7 @@ export default async function CyclesPage() {
 
   return (
     <div>
-      <PageHeader title="Cycles" subtitle="Each cycle is funded from money you already have.">
+      <PageHeader title="Cycles" subtitle="One plan per month.">
         {next && <StartCycleButton start={next.start_date} label={`Start ${next.name.split(" ")[0]} cycle`} goToDetail />}
       </PageHeader>
       {cycles.length === 0 ? (
