@@ -38,35 +38,37 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
     <div className="space-y-8">
       <div>
         <Link href="/cycles" className="tap text-sm text-muted hover:text-text">← All cycles</Link>
-        <header className="mt-2 flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h1 className="text-3xl leading-tight">{cycle.name}</h1>
-            <p className="text-muted">{formatDate(cycle.start_date)} – {formatDate(cycle.end_date)}</p>
-          </div>
-          <div className="flex gap-2">
+        <header className="mt-1">
+          <h1 className="text-3xl leading-tight">{cycle.name}</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <span>{formatDate(cycle.start_date)} – {formatDate(cycle.end_date)}</span>
             <Pill tone={status === "active" ? "accent" : "neutral"}>{STATUS_LABEL[status]}</Pill>
             {!closed && <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
-          </div>
+          </p>
         </header>
-        <p className="notice mt-4 text-sm">
-          {closed
-            ? "Closed. Reopen it at the bottom to make changes."
-            : <>Changes affect {cycle.name} only. Future months: <Link href="/recurring" className="link">Recurring</Link>.</>}
-        </p>
+        {closed && <p className="notice mt-4 text-sm">Closed. Reopen it at the bottom to make changes.</p>}
       </div>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ["Pocket", s.pocket],
-          ["Planned", s.planned],
-          ["Spent", s.spent],
-          ["Left", s.left],
-        ].map(([label, value]) => (
-          <div key={label} className="card">
-            <p className="text-sm text-muted">{label}</p>
-            <p className="mt-1 text-lg font-semibold"><Money cents={value as number} signed={label === "Left"} /></p>
+      <section className="hero" aria-labelledby="cycle-left">
+        <p id="cycle-left" className="relative z-10 text-sm font-medium text-white/85">Left</p>
+        <p className="hero-amount relative z-10 mt-2"><Money cents={s.left} signed /></p>
+        <div className="bar relative z-10 mt-4" aria-hidden>
+          <span style={{ width: `${s.pocket > 0 ? Math.min(100, Math.max(0, Math.round((s.spent / s.pocket) * 100))) : 0}%` }} />
+        </div>
+        <dl className="hero-stats relative z-10">
+          <div>
+            <dt>Pocket</dt>
+            <dd><Money cents={s.pocket} /></dd>
           </div>
-        ))}
+          <div>
+            <dt>Planned</dt>
+            <dd><Money cents={s.planned} /></dd>
+          </div>
+          <div>
+            <dt>Spent</dt>
+            <dd><Money cents={s.spent} /></dd>
+          </div>
+        </dl>
       </section>
 
       {!closed && s.planned > s.pocket && (
@@ -76,39 +78,49 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
         </p>
       )}
       {!closed && (
-        <Link href={`/allocate?cycle=${cycle.id}`} className="btn btn-primary w-full">
-          Add money to {cycle.name}
-        </Link>
+        <div className="space-y-3">
+          <Link href={`/allocate?cycle=${cycle.id}`} className="btn btn-primary w-full">
+            Add money to {cycle.name}
+          </Link>
+          <details className="card">
+            <summary className="font-medium">Pocket and notes</summary>
+            <div className="mt-3">
+              <PocketEditor cycleId={cycle.id} pocket={cycle.pocket_cents} notes={cycle.notes} />
+            </div>
+          </details>
+        </div>
       )}
-      {!closed && <PocketEditor cycleId={cycle.id} pocket={cycle.pocket_cents} notes={cycle.notes} />}
       {closed && cycle.notes && <p className="text-muted">Notes: {cycle.notes}</p>}
 
       <section aria-labelledby="bills-title">
-        <div className="mb-1 flex items-baseline justify-between">
+        <div className="section-head">
           <h2 id="bills-title" className="section-title">Bills and savings</h2>
           <span className="text-sm text-muted">{s.billsPaidCount}/{s.billsCount} paid · <Money cents={s.billsDue} /> due</span>
         </div>
         {bills.length === 0 ? (
-          <p className="py-3 text-muted">No bills in this cycle.</p>
+          <p className="list-card py-4 text-muted">No bills in this cycle.</p>
         ) : (
-          <ul>
+          <ul className="list-card">
             {bills.map((b) => (
-              <div key={b.id}>
-                <BillRow item={b} today={today} readOnly={closed} />
+              <BillRow key={b.id} item={b} today={today} readOnly={closed}>
                 {!closed && (
-                  <details className="-mt-1 pl-10">
-                    <summary className="pb-2 text-sm text-muted hover:text-text">Edit {b.name}</summary>
-                    <ItemEditor item={b} minDate={cycle.start_date} maxDate={cycle.end_date} />
+                  <details className="-mt-2 pb-2 pl-10">
+                    <summary className="min-h-9 text-sm font-medium text-accent" aria-label={`Edit ${b.name}`}>Edit</summary>
+                    <div className="pt-2">
+                      <ItemEditor item={b} minDate={cycle.start_date} maxDate={cycle.end_date} />
+                    </div>
                   </details>
                 )}
-              </div>
+              </BillRow>
             ))}
           </ul>
         )}
       </section>
 
       <section aria-labelledby="env-title">
-        <h2 id="env-title" className="section-title mb-3">Envelopes</h2>
+        <div className="section-head">
+          <h2 id="env-title" className="section-title">Envelopes</h2>
+        </div>
         <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} />
         {!closed && envelopeItems.length > 0 && (
           <details className="mt-3">
@@ -143,9 +155,9 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
         {transactions.length === 0 ? (
           <p className="text-muted">Nothing logged yet.</p>
         ) : (
-          <ul>
+          <ul className="list-card">
             {transactions.map((t) => (
-              <li key={t.id} className="row block">
+              <li key={t.id} className="block py-3">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">
@@ -168,7 +180,7 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
                 </div>
                 {!closed && (
                   <details className="mt-1">
-                    <summary className="text-sm text-muted hover:text-text">Edit</summary>
+                    <summary className="min-h-9 text-sm font-medium text-accent">Edit</summary>
                     <div className="mt-2">
                       <TransactionEditor tx={t} envelopes={envelopeOptions} minDate={cycle.start_date} maxDate={cycle.end_date} />
                     </div>
@@ -193,7 +205,7 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
 
       {(status === "ended" || status === "closed") && (
         <section aria-labelledby="review-title">
-          <h2 id="review-title" className="section-title mb-1">Review: planned vs actual</h2>
+          <h2 id="review-title" className="section-title mb-2">Review: planned vs actual</h2>
           <ReviewTable review={reviewCycle(cycle.pocket_cents, items, transactions)} />
         </section>
       )}

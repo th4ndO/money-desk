@@ -86,15 +86,13 @@ export default async function IncomePage() {
     <div className="space-y-8">
       <PageHeader title="Income" />
 
-      <section className="card flex flex-wrap items-center justify-between gap-3" aria-labelledby="ready-title">
-        <div>
-          <p id="ready-title" className="text-sm text-muted">Ready to allocate</p>
-          <p className="text-3xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
+      <section className="hero" aria-labelledby="ready-title">
+        <p id="ready-title" className="relative z-10 text-sm font-medium text-white/85">Ready to allocate</p>
+        <p className="hero-amount relative z-10 mt-2"><Money cents={ready} signed /></p>
+        <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
+          <Link href="/allocate" className="btn btn-on-hero">Allocate</Link>
+          <Link href="/split?mode=received" className="btn btn-hero-ghost">Save &amp; spend</Link>
         </div>
-        <Link href="/allocate" className="btn btn-primary">Allocate</Link>
-        <p className="w-full text-sm text-muted">
-          Not sure how to split it? Try <Link href="/split?mode=received" className="link">Save &amp; spend</Link>.
-        </p>
       </section>
 
       <section className="card space-y-4" aria-labelledby="runway-title">
@@ -102,7 +100,7 @@ export default async function IncomePage() {
         {runway ? (
           <>
             <div>
-              <p className="text-4xl font-semibold tracking-tight money">
+              <p className="display text-5xl font-bold">
                 {runway.cyclesCovered} <span className="text-lg font-normal text-muted">cycles</span>
               </p>
               <p className="mt-1">
@@ -150,16 +148,19 @@ export default async function IncomePage() {
       </section>
 
       <section aria-labelledby="alloc-title">
-        <div className="mb-2 flex items-baseline justify-between">
+        <div className="section-head">
           <h2 id="alloc-title" className="section-title">Allocations</h2>
-          <Link href="/history?show=allocations" className="link tap text-sm">Full history</Link>
+          <Link href="/history?show=allocations" className="section-link">Full history</Link>
         </div>
         {allocations.length === 0 ? (
           <p className="text-muted">Nothing allocated yet.</p>
         ) : (
-          <ul>
+          <ul className="list-card">
             {allocations.map((a) => (
-              <li key={a.id} className="row">
+              <li key={a.id} className="row py-3">
+                <span aria-hidden className="icon-tile h-9 w-9 tone-info">
+                  <svg viewBox="0 0 24 24" className="h-[1.125rem] w-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {a.cycle_item_id
@@ -170,7 +171,7 @@ export default async function IncomePage() {
                   </p>
                   <p className="text-sm text-muted">{formatShortDate(a.date)}{a.note ? ` · ${a.note}` : ""}</p>
                 </div>
-                <Money cents={a.amount_cents} />
+                <Money cents={a.amount_cents} className="font-semibold" />
                 <UndoAllocation id={a.id} />
               </li>
             ))}
@@ -179,26 +180,31 @@ export default async function IncomePage() {
       </section>
 
       <section aria-labelledby="history-title">
-        <h2 id="history-title" className="section-title mb-2">History</h2>
+        <div className="section-head">
+          <h2 id="history-title" className="section-title">History</h2>
+        </div>
         {income.length === 0 && <p className="text-muted">No income recorded yet.</p>}
         {[...months.entries()].map(([key, rows]) => {
           const { y, m } = parseISODate(`${key}-01`);
           return (
             <div key={key} className="mb-4">
-              <div className="flex items-baseline justify-between border-b border-border pb-1">
-                <h3 className="font-medium">{monthName(m)} {y}</h3>
-                <Money cents={rows.reduce((s, r) => s + r.amount_cents, 0)} className="text-sm" />
+              <div className="mb-1.5 flex items-baseline justify-between px-1">
+                <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{monthName(m)} {y}</h3>
+                <Money cents={rows.reduce((s, r) => s + r.amount_cents, 0)} className="text-sm font-semibold text-good" />
               </div>
-              <ul>
+              <ul className="list-card">
                 {rows.map((r) => (
-                  <li key={r.id} className="row block">
+                  <li key={r.id} className="block py-3">
                     <details>
                       <summary className="flex items-center gap-3">
+                        <span aria-hidden className="icon-tile h-9 w-9 tone-good">
+                  <svg viewBox="0 0 24 24" className="h-[1.125rem] w-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
+                </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{r.source}</p>
                           <p className="text-sm text-muted">{formatShortDate(r.date)}{r.notes ? ` · ${r.notes}` : ""}</p>
                         </div>
-                        <Money cents={r.amount_cents} />
+                        <Money cents={r.amount_cents} className="font-semibold text-good" />
                       </summary>
                       <div className="mt-3 space-y-2">
                         <IncomeForm income={r} today={today} />

@@ -8,6 +8,7 @@ import { CountUp } from "@/components/CountUp";
 import { Money } from "@/components/Money";
 import { Pill } from "@/components/Pill";
 import { StartCycleButton } from "@/components/StartCycleButton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUser } from "@/lib/auth";
 import { generateCycleItems, plannedTotal, proposeCycleForToday } from "@/lib/cycles";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -83,9 +84,12 @@ export default async function Dashboard() {
             {closed ? <Pill tone="neutral">Closed</Pill> : <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
           </p>
         </div>
-        <Link href="/guide" className="icon-btn" aria-label="How Money Desk works">
-          <Icon d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8v.3M12 17v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" />
-        </Link>
+        <div className="flex flex-none gap-2">
+          <ThemeToggle />
+          <Link href="/guide" className="icon-btn" aria-label="How Money Desk works">
+            <Icon d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8v.3M12 17v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" />
+          </Link>
+        </div>
       </header>
 
       {ahead && (

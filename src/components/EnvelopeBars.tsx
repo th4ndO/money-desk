@@ -88,7 +88,7 @@ export function EnvelopeBars({
                   {histories && (
                     <div>
                       <p className="section-title">{e.name} history</p>
-                      <HistoryList entries={history} empty="Nothing in or out yet." />
+                      <HistoryList entries={history} empty="Nothing in or out yet." plain />
                     </div>
                   )}
                 </div>

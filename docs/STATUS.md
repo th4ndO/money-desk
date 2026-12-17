@@ -91,6 +91,13 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 
 ## Look and feel (Dec 2026)
 
+- Light/dark switch (moon/sun button on Today and More; Light / Dark / Match phone in Settings). The new
+  theme grows out of the button as a circle (View Transitions). Saved in the browser and applied before
+  first paint. Income, History and the cycle page use the hero card and grouped lists.
+- Motion: drifting hero gradient with a light sweep, rings that fill, tiles and shortcuts that pop in,
+  list rows that slide in, a burst when a bill is ticked, shine on primary buttons, a breathing Log
+  button. All off under Reduce Motion.
+
 - Redesign (17 Dec): Bricolage Grotesque display font for titles and big numbers. Today has a greeting,
   a hero card with Safe per day / Bills paid / Still due inside it, four shortcut buttons (Allocate,
   Save & spend, Bank check, Full plan), and grouped list cards. Envelopes show a ring for the share

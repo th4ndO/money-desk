@@ -87,6 +87,18 @@ check("bottom bar has History, not Recurring", nav.includes("History") && !nav.i
 await p.goto(BASE + "/more"); await settle();
 check("More lists the guide and Recurring", (await seen("Guide")) && (await seen("Recurring")));
 
+// 6. Light/dark switch: flips, remembers, and Settings can go back to the phone's setting.
+await p.goto(BASE + "/"); await settle();
+await p.getByRole("button", { name: "Switch to dark mode" }).click();
+await p.waitForTimeout(900);
+check("theme switch turns dark", (await p.evaluate(() => document.documentElement.dataset.theme)) === "dark");
+await p.reload(); await settle();
+check("dark is remembered after reload", (await p.evaluate(() => document.documentElement.dataset.theme)) === "dark" && (await p.getByRole("button", { name: "Switch to light mode" }).count()) === 1);
+await p.goto(BASE + "/settings"); await settle();
+await p.getByRole("button", { name: "Match phone" }).click();
+await p.waitForTimeout(900);
+check("Match phone clears the choice", (await p.evaluate(() => document.documentElement.dataset.theme ?? null)) === null && (await p.evaluate(() => localStorage.getItem("theme"))) === null);
+
 await b.close();
 const passed = results.filter(Boolean).length;
 console.log(`\n${passed}/${results.length} checks passed`);

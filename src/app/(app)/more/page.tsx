@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata = { title: "More" };
 
@@ -19,7 +20,9 @@ const LINKS = [
 export default function MorePage() {
   return (
     <div>
-      <PageHeader title="More" />
+      <PageHeader title="More">
+        <ThemeToggle />
+      </PageHeader>
       <ul className="tile-grid">
         {LINKS.map((l, i) => {
           const wide = i === LINKS.length - 1 && LINKS.length % 2 === 1;

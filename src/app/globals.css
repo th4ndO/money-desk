@@ -29,8 +29,9 @@
   color-scheme: light;
 }
 
+/* Dark: follows the phone unless a choice is saved (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #09110d;
     --surface: #111b16;
     --surface-2: #17241d;
@@ -53,6 +54,29 @@
     --focus: #34d399;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #09110d;
+  --surface: #111b16;
+  --surface-2: #17241d;
+  --text: #eaf4ee;
+  --muted: #93a79b;
+  --border: #213129;
+  --accent: #34d399;
+  --accent-2: #2dd4bf;
+  --accent-soft: #123024;
+  --accent-text: #052016;
+  --grad: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+  --glow: 0 8px 28px rgb(16 185 129 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --good: #4ade80;
+  --good-bg: #12301e;
+  --warn: #fbbf24;
+  --warn-bg: #33270b;
+  --bad: #f87171;
+  --bad-bg: #3b1515;
+  --focus: #34d399;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -719,6 +743,18 @@ body {
     --c: var(--bad);
   }
 
+  .btn-on-hero {
+    background: #fff;
+    color: #065f46;
+    font-weight: 650;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+  }
+  .btn-hero-ghost {
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+    font-weight: 600;
+  }
+
   /* Coloured square behind an icon (attention items, More tiles). */
   .icon-tile {
     display: grid;
@@ -731,6 +767,41 @@ body {
   .tone-bad { background: var(--bad-bg); color: var(--bad); }
   .tone-warn { background: var(--warn-bg); color: var(--warn); }
   .tone-info { background: var(--accent-soft); color: var(--accent); }
+  .tone-good { background: var(--good-bg); color: var(--good); }
+  .tone-plain { background: var(--surface-2); color: var(--muted); }
+
+  /* Filter chips: one row that scrolls sideways. */
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .chip[aria-current="page"],
+  .chip[aria-pressed="true"] {
+    background: var(--grad);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: var(--glow);
+  }
 
   .icon-btn {
     display: grid;
@@ -826,6 +897,177 @@ body {
   .tile:active {
     transform: scale(0.97);
   }
+}
+
+/* ---- Motion and effects ---------------------------------------------- */
+/* Lets the ring's fill animate from empty. */
+@property --p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.ring {
+  animation: ring-fill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: --p 0.6s ease;
+}
+@keyframes ring-fill {
+  from { --p: 0; }
+}
+
+/* Hero: the gradient drifts slowly and a light sweeps across once. */
+.hero {
+  background-size: 180% 180%;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: sweep 1.6s 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+.hero::after {
+  animation: float 9s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { background-position: 0% 30%; }
+  to { background-position: 100% 70%; }
+}
+@keyframes sweep {
+  to { transform: translateX(120%); }
+}
+@keyframes float {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-2.5rem, 2rem) scale(1.15); }
+}
+
+/* Shortcut buttons and More tiles pop in one after another. */
+.quick a,
+.tile-grid > li {
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.quick a:nth-child(2), .tile-grid > li:nth-child(2) { animation-delay: 0.05s; }
+.quick a:nth-child(3), .tile-grid > li:nth-child(3) { animation-delay: 0.1s; }
+.quick a:nth-child(4), .tile-grid > li:nth-child(4) { animation-delay: 0.15s; }
+.tile-grid > li:nth-child(5) { animation-delay: 0.2s; }
+.tile-grid > li:nth-child(6) { animation-delay: 0.25s; }
+.tile-grid > li:nth-child(7) { animation-delay: 0.3s; }
+.tile-grid > li:nth-child(8) { animation-delay: 0.35s; }
+.tile-grid > li:nth-child(9) { animation-delay: 0.4s; }
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.8) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.quick a:hover .quick-icon,
+.tile:hover .icon-tile {
+  transform: translateY(-2px) rotate(-6deg);
+}
+.tile .icon-tile {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Rows in a list slide in. */
+.list-card > li {
+  animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.list-card > li:nth-child(2) { animation-delay: 0.04s; }
+.list-card > li:nth-child(3) { animation-delay: 0.08s; }
+.list-card > li:nth-child(4) { animation-delay: 0.12s; }
+.list-card > li:nth-child(n + 5) { animation-delay: 0.16s; }
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ticking a bill: a ring bursts out of the box. */
+.tick {
+  position: relative;
+}
+.tick-on::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  animation: burst 0.6s ease-out both;
+  pointer-events: none;
+}
+@keyframes burst {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.2); }
+}
+
+/* Primary buttons: a soft shine passes over on hover and press. */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.btn-primary:hover::after,
+.btn-primary:active::after {
+  transform: translateX(120%);
+}
+
+/* The Log button breathes gently. */
+.nav-log-button {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 4px var(--bg), var(--glow); }
+  50% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent), var(--glow); }
+}
+
+/* Attention icons wobble once to catch the eye. */
+.tone-bad {
+  animation: nudge 0.8s 0.6s ease both;
+}
+@keyframes nudge {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(8deg); }
+  75% { transform: rotate(-4deg); }
+}
+
+/* Theme switch: the new theme grows out of the button as a circle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+.theme-toggle {
+  position: relative;
+  overflow: hidden;
+  color: var(--text);
+}
+.theme-toggle svg {
+  position: absolute;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+.theme-toggle .theme-moon {
+  transform: translateY(150%) rotate(-90deg);
+  opacity: 0;
+}
+.theme-toggle[data-dark="true"] .theme-sun {
+  transform: translateY(-150%) rotate(90deg);
+  opacity: 0;
+}
+.theme-toggle[data-dark="true"] .theme-moon {
+  transform: none;
+  opacity: 1;
+  color: #fde68a;
 }
 
 /* Pages ease in, section by section. */

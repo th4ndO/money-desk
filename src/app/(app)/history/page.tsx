@@ -24,13 +24,13 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
   return (
     <div className="space-y-4">
       <PageHeader title="History" />
-      <nav aria-label="Filter" className="flex flex-wrap gap-2">
+      <nav aria-label="Filter" className="chips">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={t.key === "all" ? "/history" : `/history?show=${t.key}`}
             aria-current={t.key === filter ? "page" : undefined}
-            className={`btn btn-sm ${t.key === filter ? "btn-primary" : "btn-secondary"}`}
+            className="chip"
           >
             {t.label}
           </Link>

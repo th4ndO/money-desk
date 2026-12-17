@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/data";
 import { isOwnerEmail, vapidPublicKey } from "@/lib/env";
 import type { NotifyPrefs } from "@/lib/notify";
 import { NotificationsCard } from "./NotificationsCard";
+import { ThemePicker } from "@/components/ThemeToggle";
 import { ChangePinForm, FamilyPinForm, ImportForm, LoadStartingData, StartDayForm } from "./forms";
 
 export const metadata = { title: "Settings" };
@@ -50,6 +51,11 @@ export default async function SettingsPage() {
           <LoadStartingData />
         </section>
       )}
+
+      <section className="card space-y-3" aria-labelledby="look-title">
+        <h2 id="look-title" className="font-semibold">Appearance</h2>
+        <ThemePicker />
+      </section>
 
       <NotificationsCard publicKey={vapidPublicKey()} prefs={prefs} />
 
