@@ -6,6 +6,9 @@ import { todayJHB } from "@/lib/dates";
 import { centsToInput, formatZAR, parseRandToCents } from "@/lib/money";
 import { type SplitMode, TARGET_MONTHS, TAX_RATE, splitMoney } from "@/lib/split";
 import { getSplitContext } from "@/lib/split-data";
+import { WhereToSave } from "@/components/WhereToSave";
+import { getRecurring } from "@/lib/data";
+import { hasDebt, whereToSave } from "@/lib/where-to-save";
 import { ApplySplitForm } from "./forms";
 
 export const metadata = { title: "Save & spend" };
@@ -30,7 +33,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
   const amount = raw ? parseRandToCents(raw) : null;
   const badAmount = raw !== "" && (amount === null || amount <= 0);
 
-  const ctx = await getSplitContext(supabase, today);
+  const [ctx, recurring] = await Promise.all([getSplitContext(supabase, today), getRecurring(supabase)]);
   const r = amount && amount > 0 ? splitMoney({ ...ctx.plan, amount, mode, setAsideTax }) : null;
   const p = ctx.plan;
   const months = r ? r.fundMonths.toFixed(1).replace(/\.0$/, "") : "";
@@ -144,6 +147,10 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
             </p>
           ) : null}
         </section>
+      )}
+
+      {r && r.save > 0 && (
+        <WhereToSave spots={whereToSave({ fundMonths: r.fundMonths, debt: hasDebt(recurring) })} months={r.fundMonths} />
       )}
 
       <details className="card text-sm">

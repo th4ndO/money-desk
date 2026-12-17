@@ -60,6 +60,11 @@ check("personal: the rest, per day for 11 days", personal.includes("R750") && pe
 check("personal: warns the envelope holds more", personal.includes("R1 000"), personal);
 check("have mode suggests moving savings", (await p.textContent("main")).includes("move R750 to your savings account"));
 check("nothing written for money already held", sql("select count(*) from income") === "1");
+const where = await p.locator("section[aria-labelledby=where-title]").textContent().catch(() => "");
+check("recommends an emergency fund first while under a month", where.includes("1. Emergency fund") && !where.includes("Tax-free savings account"), where);
+await p.goto(BASE + "/reserves"); await settle();
+check("Reserves shows where to put savings", (await p.textContent("main")).includes("Where to put savings"));
+await p.goBack(); await settle();
 await shot("have");
 
 // 3. A shortfall: R2 000 doesn't cover R3 200 of needs.

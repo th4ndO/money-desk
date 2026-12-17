@@ -3,6 +3,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { Pill } from "@/components/Pill";
 import { requireUser } from "@/lib/auth";
 import type { ReserveRow } from "@/lib/types";
+import { WhereToSave } from "@/components/WhereToSave";
+import { getRecurring } from "@/lib/data";
+import { todayJHB } from "@/lib/dates";
+import { hasDebt, monthlyEssentials, whereToSave } from "@/lib/where-to-save";
 import { DeleteReserve, ReserveForm } from "./forms";
 
 export const metadata = { title: "Reserves" };
@@ -15,23 +19,41 @@ export default async function ReservesPage() {
     .order("sort_order")
     .order("created_at");
   const reserves = (data ?? []) as ReserveRow[];
+  const recurring = await getRecurring(supabase);
+  const essentials = monthlyEssentials(recurring, todayJHB());
   const total = reserves.reduce((s, r) => s + r.balance_cents, 0);
   const spendable = reserves.filter((r) => r.spendable).reduce((s, r) => s + r.balance_cents, 0);
+  const months = essentials > 0 ? total / essentials : null;
+  const spots = whereToSave({ fundMonths: months ?? 0, debt: hasDebt(recurring) });
 
   return (
     <div className="space-y-8">
       <PageHeader title="Reserves" />
-      <section className="grid grid-cols-2 gap-3">
-        <div className="card"><p className="text-sm text-muted">Total</p><p className="mt-1 text-xl font-semibold"><Money cents={total} /></p></div>
-        <div className="card"><p className="text-sm text-muted">Spendable</p><p className="mt-1 text-xl font-semibold"><Money cents={spendable} /></p></div>
+      <section className="hero" aria-labelledby="total-title">
+        <p id="total-title" className="relative z-10 text-sm font-medium text-white/85">Total saved</p>
+        <p className="hero-amount relative z-10 mt-2"><Money cents={total} /></p>
+        <dl className="hero-stats relative z-10">
+          <div>
+            <dt>Spendable</dt>
+            <dd><Money cents={spendable} /></dd>
+          </div>
+          <div>
+            <dt>Pots</dt>
+            <dd className="money">{reserves.length}</dd>
+          </div>
+          <div>
+            <dt>Months saved</dt>
+            <dd className="money">{months === null ? "–" : months < 10 ? months.toFixed(1).replace(/\.0$/, "") : Math.round(months)}</dd>
+          </div>
+        </dl>
       </section>
       <section>
         {reserves.length === 0 ? (
           <p className="text-muted">No pots yet.</p>
         ) : (
-          <ul>
+          <ul className="list-card">
             {reserves.map((r) => (
-              <li key={r.id} className="row block">
+              <li key={r.id} className="block py-3">
                 <details>
                   <summary className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
@@ -51,6 +73,7 @@ export default async function ReservesPage() {
           </ul>
         )}
       </section>
+      <WhereToSave spots={spots} months={months} />
       <section className="card" aria-labelledby="add-reserve">
         <h2 id="add-reserve" className="mb-4 font-semibold">Add a pot</h2>
         <ReserveForm />

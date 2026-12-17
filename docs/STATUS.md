@@ -89,6 +89,15 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
   lines, link lists, back links). Audited at 375px and 320px wide: no small targets, no inputs under
   16px (no iPhone zoom), no sideways scroll, nothing hidden behind the bar.
 
+## Where to put savings (Dec 2026)
+
+- `src/lib/where-to-save.ts` ranks where savings should go from months of essentials saved (Reserves ÷ a
+  normal month from Recurring) and whether a debt bill exists: under 1 month → emergency fund only;
+  1–6 months → emergency fund, then extra on debt; 6+ → debt, TFSA, RA. Tax money always last.
+- Shown on Reserves and on Save & spend when there's something to save. SA limits live in `SA` and need
+  updating each Budget (2026/27: TFSA R46 000/yr, R500 000 lifetime; RA 27.5% capped at R430 000;
+  repo 7.25%, prime 10.75% after 19 Nov 2026).
+
 ## Look and feel (Dec 2026)
 
 - Light/dark switch (moon/sun button on Today and More; Light / Dark / Match phone in Settings). The new
