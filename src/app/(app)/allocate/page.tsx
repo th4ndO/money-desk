@@ -98,7 +98,7 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
         <p className="text-sm text-muted">Ready to allocate</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
         <p className="mt-1 text-sm text-muted">
-          <Link href="/income" className="link">Record income</Link>
+          <Link href="/income" className="link tap">Record income</Link>
         </p>
       </section>
 

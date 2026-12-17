@@ -20,26 +20,26 @@ export default function MorePage() {
   return (
     <div>
       <PageHeader title="More" />
-      <ul className="space-y-3">
-        {LINKS.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="card flex items-center gap-3 hover:border-accent">
-              <span
-                className="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-white"
-                style={{ background: `linear-gradient(135deg, ${l.color}, color-mix(in srgb, ${l.color} 70%, #000))` }}
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={l.icon} />
-                </svg>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{l.label}</span>
-              </span>
-              <span aria-hidden="true" className="text-muted">›</span>
-            </Link>
-          </li>
-        ))}
+      <ul className="tile-grid">
+        {LINKS.map((l, i) => {
+          const wide = i === LINKS.length - 1 && LINKS.length % 2 === 1;
+          return (
+            <li key={l.href} className={wide ? "col-span-2" : ""}>
+              <Link href={l.href} className={`tile h-full ${wide ? "min-h-0 flex-row items-center justify-start gap-3" : ""}`}>
+                <span
+                  className="icon-tile h-11 w-11 text-white"
+                  style={{ background: `linear-gradient(135deg, ${l.color}, color-mix(in srgb, ${l.color} 65%, #000))` }}
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={l.icon} />
+                  </svg>
+                </span>
+                <span className="font-semibold leading-tight">{l.label}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

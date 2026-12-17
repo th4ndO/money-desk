@@ -67,6 +67,7 @@
   --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, sans-serif;
 }
 
 body {
@@ -611,6 +612,219 @@ body {
   .toast {
     border-radius: 0.875rem;
     animation: toast-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+
+/* ---- Design: type, grouped lists, rings, quick actions ------------------ */
+@layer components {
+  h1,
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .text-3xl.money,
+  .text-4xl.money,
+  .text-3xl .money,
+  .text-4xl .money {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  h1 {
+    font-weight: 700;
+  }
+  /* Numbers: the body face with even-width digits reads warmer than mono. */
+  .money {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.01em;
+  }
+  .money-sep {
+    letter-spacing: -0.04em;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    color: var(--text);
+  }
+  .section-title::before {
+    display: none;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* One card holding a list, rows split by hairlines (bills, envelopes). */
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.125rem;
+    box-shadow: var(--shadow);
+    padding-inline: 1rem;
+  }
+  .list-card > li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  /* Progress ring: --p is the share left (0-100). */
+  .ring {
+    --p: 0;
+    --c: var(--accent);
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--surface-2) 0);
+  }
+  .ring::before {
+    content: "";
+    position: absolute;
+    inset: 0.3125rem;
+    border-radius: inherit;
+    background: var(--surface);
+  }
+  .ring > span {
+    position: relative;
+    font-size: 0.625rem;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    font-feature-settings: "tnum" 1;
+  }
+  .ring-low {
+    --c: var(--warn);
+  }
+  .ring-over {
+    --c: var(--bad);
+  }
+
+  /* Coloured square behind an icon (attention items, More tiles). */
+  .icon-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.875rem;
+  }
+  .tone-bad { background: var(--bad-bg); color: var(--bad); }
+  .tone-warn { background: var(--warn-bg); color: var(--warn); }
+  .tone-info { background: var(--accent-soft); color: var(--accent); }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    color: var(--muted);
+  }
+
+  /* Hero: stats strip and the "how far through the cycle" marker. */
+  .hero-amount {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 13vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+  }
+  .hero-stats dt {
+    font-size: 0.75rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+  .hero-stats dd {
+    margin-top: 0.125rem;
+    font-weight: 650;
+  }
+  .hero-stats > div + div {
+    padding-left: 0.75rem;
+    border-left: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  /* Quick actions under the hero. */
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .quick a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .quick-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1.125rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    color: var(--accent);
+    transition: transform 0.15s ease;
+  }
+  .quick a:active .quick-icon {
+    transform: scale(0.9);
+  }
+
+  /* More: a grid of tiles. */
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: 7.5rem;
+    padding: 1rem;
+    border-radius: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease;
+  }
+  .tile:active {
+    transform: scale(0.97);
   }
 }
 

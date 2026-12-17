@@ -91,6 +91,11 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 
 ## Look and feel (Dec 2026)
 
+- Redesign (17 Dec): Bricolage Grotesque display font for titles and big numbers. Today has a greeting,
+  a hero card with Safe per day / Bills paid / Still due inside it, four shortcut buttons (Allocate,
+  Save & spend, Bank check, Full plan), and grouped list cards. Envelopes show a ring for the share
+  left. More is a grid of tiles.
+
 - Green theme: emerald → teal gradient for the big moments: the "Left in pocket" card on Today (with a
   spent bar and a count-up number), the Log button, primary buttons, ticks. Frosted bottom bar.
   Green and teal icon tiles on More. Phone status bar and app colours match.

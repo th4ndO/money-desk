@@ -69,21 +69,23 @@ export default async function Dashboard() {
   return (
     <div className="space-y-6">
       <ForwardLogHash />
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h1 className="text-lg font-semibold">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted">{greeting()}</p>
+          <h1 className="text-3xl leading-tight">
             <Link href={`/cycles/${cycle.id}`} className="tap hover:underline">{cycle.name}</Link>
           </h1>
-          <p className="text-sm text-muted">
-            {formatShortDate(cycle.start_date)} – {formatShortDate(cycle.end_date)}
-            {ahead && ` · starts ${formatShortDate(cycle.start_date)}`}
-            {closed && !ahead && " · closed"}
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <span>
+              {formatShortDate(cycle.start_date)} – {formatShortDate(cycle.end_date)}
+              {ahead && ` · starts ${formatShortDate(cycle.start_date)}`}
+            </span>
+            {closed ? <Pill tone="neutral">Closed</Pill> : <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {closed ? <Pill tone="neutral">Closed</Pill> : <Pill tone={healthTone(s.health)}>{s.health}</Pill>}
-          <Link href="/guide" className="btn btn-quiet btn-sm" aria-label="How Money Desk works">Guide</Link>
-        </div>
+        <Link href="/guide" className="icon-btn" aria-label="How Money Desk works">
+          <Icon d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8v.3M12 17v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" />
+        </Link>
       </header>
 
       {ahead && (
@@ -97,23 +99,59 @@ export default async function Dashboard() {
           <p id="left-label" className="text-sm font-medium text-white/85">Left in pocket</p>
           {!closed && !ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
         </div>
-        <p className="relative z-10 mt-2 text-5xl font-semibold tracking-tight">
+        <p className="hero-amount relative z-10 mt-3">
           <CountUp cents={s.left} signed />
         </p>
-        <div
-          className="bar relative z-10 mt-4"
-          role="meter"
-          aria-label="Share of the pocket spent"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={spentPct}
-        >
-          <span style={{ width: `${spentPct}%` }} />
-        </div>
         <p className="relative z-10 mt-2 text-sm text-white/85">
           <Money cents={s.spent} /> spent of <Money cents={s.pocket} />
         </p>
+        <div className="bar-wrap relative z-10 mt-3">
+          <div
+            className="bar"
+            role="meter"
+            aria-label="Share of the pocket spent"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={spentPct}
+          >
+            <span style={{ width: `${spentPct}%` }} />
+          </div>
+        </div>
+        <dl className="hero-stats relative z-10">
+          <div>
+            <dt>Safe per day</dt>
+            <dd><Money cents={s.safePerDay} /></dd>
+          </div>
+          <div>
+            <dt>Bills paid</dt>
+            <dd className="money">{s.billsPaidCount}/{s.billsCount}</dd>
+          </div>
+          <div>
+            <dt>Still due</dt>
+            <dd><Money cents={s.billsDue} /></dd>
+          </div>
+        </dl>
       </section>
+
+      <nav className="quick" aria-label="Shortcuts">
+        <Link href={`/allocate?cycle=${cycle.id}`}>
+          <span className="quick-icon"><Icon d="M12 5v14M5 12h14" /></span>
+          Allocate
+        </Link>
+        <Link href={bank.balance !== null ? `/split?mode=have&amount=${bank.balance / 100}` : "/split"}>
+          <span className="quick-icon"><Icon d="M12 3v18M17 6.5c-.8-1.4-2.6-2.5-5-2.5-3 0-5 1.5-5 3.7 0 5 10 2.6 10 7.6 0 2.2-2 3.7-5 3.7-2.6 0-4.5-1.2-5.2-2.8" /></span>
+          Save &amp; spend
+          {bank.balance !== null && <span className="sr-only"> for <Money cents={bank.balance} /></span>}
+        </Link>
+        <a href="#bank">
+          <span className="quick-icon"><Icon d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z" /></span>
+          Bank check
+        </a>
+        <Link href={`/cycles/${cycle.id}`}>
+          <span className="quick-icon"><Icon d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></span>
+          Full plan
+        </Link>
+      </nav>
 
       {lastEntryOn === null && !closed && (
         <section className="notice space-y-1 text-sm" aria-label="First steps">
@@ -140,19 +178,6 @@ export default async function Dashboard() {
         </Link>
       )}
 
-      {!closed && (
-        <Link
-          href={bank.balance !== null ? `/split?mode=have&amount=${bank.balance / 100}` : "/split"}
-          className="card flex items-center justify-between gap-3 hover:border-accent"
-        >
-          <span>
-            <span className="block font-medium">Save &amp; spend</span>
-            {bank.balance !== null && <Money cents={bank.balance} className="block text-sm text-muted" />}
-          </span>
-          <span aria-hidden className="text-muted">›</span>
-        </Link>
-      )}
-
       {leftover && (
         <LeftoverCard cycleId={leftover.id} name={leftover.name} left={leftover.left} carried={leftover.carried} />
       )}
@@ -167,26 +192,17 @@ export default async function Dashboard() {
         />
       )}
 
-      <section className="grid grid-cols-2 gap-3">
-        <div className="card">
-          <p className="text-sm text-muted">Safe per day</p>
-          <p className="mt-1 text-xl font-semibold"><Money cents={s.safePerDay} /></p>
-        </div>
-        <div className="card">
-          <p className="text-sm text-muted">Bills paid</p>
-          <p className="mt-1 text-xl font-semibold money">{s.billsPaidCount}/{s.billsCount}</p>
-          <p className="text-xs text-muted"><Money cents={s.billsDue} /> still due</p>
-        </div>
-      </section>
-
       <OwedToYou loans={extras.loans} />
 
       <section aria-labelledby="next-title">
-        <h2 id="next-title" className="section-title mb-1">Next bills</h2>
+        <div className="section-head">
+          <h2 id="next-title" className="section-title">Next bills</h2>
+          <Link href={`/cycles/${cycle.id}`} className="section-link">See all</Link>
+        </div>
         {s.nextBills.length === 0 ? (
-          <p className="py-3 text-muted">All bills paid. Nice.</p>
+          <p className="list-card py-4 text-muted">All bills paid. Nice.</p>
         ) : (
-          <ul>
+          <ul className="list-card">
             {s.nextBills.map((b) => (
               <BillRow key={b.id} item={b} today={today} readOnly={closed} />
             ))}
@@ -195,7 +211,7 @@ export default async function Dashboard() {
       </section>
 
       <section aria-labelledby="env-title">
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="section-head">
           <h2 id="env-title" className="section-title">Envelopes</h2>
         </div>
         <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} />
@@ -205,13 +221,6 @@ export default async function Dashboard() {
           </p>
         )}
       </section>
-
-      <Link href={`/cycles/${cycle.id}`} className="card flex items-center justify-between gap-3 hover:border-accent">
-        <span>
-          <span className="block font-medium">All of {cycle.name}</span>
-        </span>
-        <span aria-hidden className="text-muted">›</span>
-      </Link>
     </div>
   );
 }
@@ -228,7 +237,7 @@ async function NoCycle({ today }: { today: string }) {
     return (
       <div className="space-y-6">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome to Money Desk</h1>
+          <h1 className="text-3xl leading-tight">Welcome to Money Desk</h1>
           <p className="mt-1 text-muted">
             Plan your money before you spend it.{" "}
             <Link href="/guide" className="link">How it works</Link>
@@ -273,7 +282,7 @@ async function NoCycle({ today }: { today: string }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Today</h1>
+      <h1 className="text-3xl leading-tight">Today</h1>
       <div className="card space-y-4">
         <p>No cycle covers today, {formatDate(today)}.</p>
         {proposal ? (
@@ -319,4 +328,17 @@ async function previousLeftover(supabase: SupabaseClient, previous: CycleRow, to
     // A cycle's leftover can only be moved once the cycle is over.
     carried: (carried.count ?? 0) > 0 || today <= previous.end_date,
   };
+}
+
+function greeting(): string {
+  const hour = Number(new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
 }

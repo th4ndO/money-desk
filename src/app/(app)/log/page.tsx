@@ -23,7 +23,7 @@ export default async function LogPage() {
   if (!cycle || !bundle || !extras) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Log spending</h1>
+        <h1 className="text-3xl leading-tight">Log spending</h1>
         <p className="notice">There&apos;s no cycle to log into yet. <Link href="/" className="link">Set one up on Today</Link>.</p>
       </div>
     );
@@ -40,7 +40,7 @@ export default async function LogPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Log spending</h1>
+        <h1 className="text-3xl leading-tight">Log spending</h1>
         <p className="mt-1 text-muted">
           {cycle.name} · <Money cents={s.left} signed /> left in pocket
         </p>

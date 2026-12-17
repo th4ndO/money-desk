@@ -19,23 +19,20 @@ export function LeftoverCard({
 }) {
   const month = name.split(" ")[0];
   return (
-    <section className="card space-y-2" aria-labelledby="leftover-title">
-      <div className="flex items-baseline justify-between gap-3">
+    <section className="card flex flex-wrap items-center justify-between gap-3" aria-labelledby="leftover-title">
+      <div>
         <h2 id="leftover-title" className="text-sm text-muted">
           {left >= 0 ? `Left over from ${month}` : `${month} went over`}
         </h2>
-        <Money cents={Math.abs(left)} className={`text-xl font-semibold ${left < 0 ? "text-bad" : ""}`} />
+        <Money cents={Math.abs(left)} className={`display text-2xl font-bold ${left < 0 ? "text-bad" : ""}`} />
+        {left > 0 && carried && <p className="text-sm text-muted">Already added to Ready to allocate.</p>}
       </div>
       {left > 0 && !carried && (
-        <ActionForm action={carryOverLeftover} className="flex items-center justify-between gap-3">
+        <ActionForm action={carryOverLeftover}>
           <input type="hidden" name="cycle_id" value={cycleId} />
-          <span />
-          <SubmitButton className="btn btn-secondary btn-sm" pending="Moving…">Add to Ready to allocate</SubmitButton>
+          <SubmitButton className="btn btn-primary btn-sm" pending="Moving…">Add to Ready to allocate</SubmitButton>
         </ActionForm>
       )}
-      {left > 0 && carried && <p className="text-sm text-muted">Already added to Ready to allocate.</p>}
-      
-      
     </section>
   );
 }

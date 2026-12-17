@@ -184,7 +184,7 @@ check("allocating says what is left", await toast("Allocated R2\u00a0500. R6\u00
 await go("/");
 main = await page.textContent("main");
 check("dashboard shows R6 000 ready to allocate", main.includes("Ready to allocate") && main.includes("R6\u00a0000"));
-check("Personal shows R1 000 planned + R500 added", main.includes("R1\u00a0000 planned + R500 added"));
+check("Personal shows R1 000 + R500 added", main.includes("R1\u00a0000 + R500 added"));
 check("pocket grew by R500: R3 712 left", main.includes("R3\u00a0712"));
 
 // Spend straight from the Personal envelope
@@ -229,7 +229,7 @@ main = await page.textContent("main");
 check("funded: no more 'isn't funded' prompt", !main.includes("isn't funded"));
 check("pocket is now R10 245", main.includes("R10\u00a0245"));
 const pp = page.locator("li", { has: page.locator("summary", { hasText: "Profound Productions" }) });
-check("Profound Productions stays at R500 allocated", (await pp.textContent()).includes("R500 allocated"));
+check("Profound Productions stays at R500 allocated", (await pp.textContent()).includes("of R500") && !(await pp.textContent()).includes("added"));
 
 // 11d. Lend from Personal, get it back: not counted as spending
 await go("/");
