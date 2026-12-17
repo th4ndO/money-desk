@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringItemRow } from "./types";
-import { hasDebt, monthlyEssentials, splitSavings, whereToSave } from "./where-to-save";
+import { emergencyPots, hasDebt, monthlyEssentials, savingsPots, splitSavings, tfsaPot, whereToSave } from "./where-to-save";
 
 const item = (o: Partial<RecurringItemRow>): RecurringItemRow => ({
   id: "x", name: "Thing", kind: "bill", amount_cents: 10_000, due_day: 1, frequency: "monthly", interval_months: null,
@@ -9,13 +9,13 @@ const item = (o: Partial<RecurringItemRow>): RecurringItemRow => ({
 const keys = (fundMonths: number, debt: boolean) => whereToSave({ fundMonths, debt }).map((s) => s.key);
 
 describe("whereToSave", () => {
-  it("builds the emergency fund first", () => {
-    expect(keys(0, true)).toEqual(["emergency", "tax"]);
-    expect(keys(0.9, false)).toEqual(["emergency", "tax"]);
+  it("builds the emergency fund first, with long-term savings alongside", () => {
+    expect(keys(0, true)).toEqual(["emergency", "tfsa", "tax"]);
+    expect(keys(0.9, false)).toEqual(["emergency", "tfsa", "tax"]);
   });
   it("adds paying off debt once a month is saved", () => {
-    expect(keys(2, true)).toEqual(["emergency", "debt", "tax"]);
-    expect(keys(2, false)).toEqual(["emergency", "tax"]);
+    expect(keys(2, true)).toEqual(["emergency", "debt", "tfsa", "tax"]);
+    expect(keys(2, false)).toEqual(["emergency", "tfsa", "tax"]);
   });
   it("invests once six months are saved, debt first", () => {
     expect(keys(6, false)).toEqual(["tfsa", "ra", "tax"]);
@@ -52,27 +52,37 @@ describe("monthlyEssentials", () => {
 });
 
 describe("splitSavings", () => {
-  const monthly = 824500;
-  it("puts everything in the emergency fund while it's under target", () => {
-    const spots = whereToSave({ fundMonths: 0.8, debt: true });
-    expect(splitSavings(1003800, spots, { fund: 655628, monthly })).toEqual({ emergency: 1003800 });
+  it("emergency part to the fund, long-term part to the TFSA", () => {
+    const spots = whereToSave({ fundMonths: 0.4, debt: true });
+    expect(spots.map((x) => x.key)).toEqual(["emergency", "tfsa", "tax"]);
+    expect(splitSavings({ emergency: 669200, longTerm: 334600 }, spots)).toEqual({ emergency: 669200, tfsa: 334600 });
   });
 
-  it("tops the fund up to six months, then pays debt with the rest", () => {
-    const spots = whereToSave({ fundMonths: 5.9, debt: true });
-    const fund = monthly * 6 - 100000;
-    expect(splitSavings(500000, spots, { fund, monthly })).toEqual({ emergency: 100000, debt: 400000 });
+  it("from a month's cushion, long-term money is halved between debt and the TFSA", () => {
+    const spots = whereToSave({ fundMonths: 2, debt: true });
+    expect(splitSavings({ emergency: 100000, longTerm: 100000 }, spots)).toEqual({ emergency: 100000, debt: 50000, tfsa: 50000 });
   });
 
-  it("once the fund is full, halves between debt and the TFSA, then the RA past the yearly limit", () => {
+  it("once the fund is full, the RA takes what's past the TFSA's yearly limit", () => {
     const spots = whereToSave({ fundMonths: 7, debt: true });
-    expect(splitSavings(1000000, spots, { fund: monthly * 7, monthly })).toEqual({ debt: 500000, tfsa: 500000 });
-    expect(splitSavings(12000000, spots, { fund: monthly * 7, monthly })).toEqual({ debt: 6000000, tfsa: 4600000, ra: 1400000 });
+    expect(splitSavings({ emergency: 0, longTerm: 12000000 }, spots)).toEqual({ debt: 6000000, tfsa: 4600000, ra: 1400000 });
   });
+});
 
-  it("gives every rand a place", () => {
-    const spots = whereToSave({ fundMonths: 2, debt: false });
-    const out = splitSavings(123456, spots, { fund: monthly * 2, monthly });
-    expect(Object.values(out).reduce((a, b) => a + b, 0)).toBe(123456);
+describe("pots", () => {
+  const pots = [
+    { name: "FNB Flexi Fixed Deposit", spendable: true },
+    { name: "FNB Tax Free Cash Deposit", spendable: false },
+    { name: "STANLIB Unit Trust", spendable: false },
+  ];
+  it("spendable pots are the emergency fund, the rest are savings", () => {
+    expect(emergencyPots(pots).map((p) => p.name)).toEqual(["FNB Flexi Fixed Deposit"]);
+    expect(savingsPots(pots).map((p) => p.name)).toEqual(["FNB Tax Free Cash Deposit", "STANLIB Unit Trust"]);
+    expect(tfsaPot(savingsPots(pots))?.name).toBe("FNB Tax Free Cash Deposit");
+  });
+  it("with nothing marked spendable, every pot counts as the emergency fund", () => {
+    const none = pots.map((p) => ({ ...p, spendable: false }));
+    expect(emergencyPots(none)).toHaveLength(3);
+    expect(savingsPots(none)).toHaveLength(0);
   });
 });

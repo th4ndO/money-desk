@@ -97,9 +97,13 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 - Shown on Reserves and on Save & spend when there's something to save. SA limits live in `SA` and need
   updating each Budget (2026/27: TFSA R46 000/yr, R500 000 lifetime; RA 27.5% capped at R430 000;
   repo 7.25%, prime 10.75% after 19 Nov 2026).
-- On Save & spend each place shows how much of the saving goes there (`splitSavings`): the emergency
-  fund is filled to 6 months first, then debt, TFSA (to the yearly limit) and RA. The emergency fund
-  names the spendable reserve if there is one.
+- Emergency fund and savings are separate. The emergency fund is the spendable pots (all pots if none
+  is marked); the rest are long-term savings. Months covered count the emergency fund only. Of what's
+  saved, the emergency fund gets two-thirds under one month, half up to 6 months, none after
+  (`EMERGENCY_SHARE_*` in split.ts); the rest is long-term. Save & spend shows them as separate rows,
+  "Record it this way" asks for a pot for each, and each place under "Where to put savings" shows its
+  amount and names your own pot (Flexi as emergency fund, a "Tax Free"/TFSA pot for the TFSA). The TFSA
+  is always listed; debt from one month covered; RA once the fund is full.
 - Save & spend uses a usual month from Recurring for "months saved" (it used what was left of the
   cycle, which showed 9.7 months instead of 0.8 near the end of December). In the last 7 days of a
   cycle it also keeps the next cycle's essentials (`NEXT_CYCLE_WITHIN`) and spreads spending to the end

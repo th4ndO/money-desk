@@ -25,7 +25,7 @@ export function ReserveForm({ reserve }: { reserve?: ReserveRow }) {
       </div>
       <label className="col-span-2 flex items-center gap-2">
         <input type="checkbox" name="spendable" defaultChecked={reserve?.spendable ?? false} className="h-5 w-5" />
-        <span>Spendable: count it towards runway</span>
+        <span>Emergency fund: money you can use any time</span>
       </label>
       <SubmitButton className="btn btn-primary col-span-2" pending="Saving…">{reserve ? "Save" : "Add pot"}</SubmitButton>
     </ActionForm>

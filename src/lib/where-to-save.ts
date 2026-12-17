@@ -67,15 +67,35 @@ export const SPOTS: Record<SpotKey, Spot> = {
   },
 };
 
-/** Where savings should go, in order, given how many months of essentials are saved. */
+/**
+ * Where savings should go, in order. The emergency fund is listed until it
+ * covers TARGET_MONTHS; long-term savings (a TFSA) always are, so they grow
+ * alongside it. Extra debt payments only once there's a month's cushion; an
+ * RA (locked away) only once the emergency fund is full. Tax money last.
+ */
 export function whereToSave({ fundMonths, debt }: { fundMonths: number; debt: boolean }): Spot[] {
   const keys: SpotKey[] =
-    fundMonths < 1
-      ? ["emergency"]
-      : fundMonths < TARGET_MONTHS
-        ? debt ? ["emergency", "debt"] : ["emergency"]
-        : debt ? ["debt", "tfsa", "ra"] : ["tfsa", "ra"];
+    fundMonths < TARGET_MONTHS
+      ? ["emergency", ...(debt && fundMonths >= 1 ? (["debt"] as const) : []), "tfsa"]
+      : [...(debt ? (["debt"] as const) : []), "tfsa", "ra"];
   return [...keys, "tax" as const].map((k) => SPOTS[k]);
+}
+
+/** The emergency fund: pots marked spendable, or every pot if none is. */
+export function emergencyPots<T extends { spendable: boolean }>(reserves: readonly T[]): T[] {
+  const spendable = reserves.filter((r) => r.spendable);
+  return spendable.length > 0 ? spendable : [...reserves];
+}
+
+/** Long-term savings: the pots that aren't the emergency fund. */
+export function savingsPots<T extends { spendable: boolean }>(reserves: readonly T[]): T[] {
+  const emergency = emergencyPots(reserves);
+  return reserves.filter((r) => !emergency.includes(r));
+}
+
+/** A savings pot that looks like a tax-free savings account, by name. */
+export function tfsaPot<T extends { name: string }>(pots: readonly T[]): T | undefined {
+  return pots.find((p) => /tax.?free|\btfsa\b/i.test(p.name));
 }
 
 /** Active recurring bills that look like debt repayments. */
@@ -94,31 +114,29 @@ export function monthlyEssentials(items: RecurringItemRow[], today: ISODate): Ce
 }
 
 /**
- * How much of `save` goes to each place, in the order `whereToSave` ranks
- * them. The emergency fund is filled up to TARGET_MONTHS of essentials first;
- * what's over goes to debt, then the TFSA (up to the yearly limit), then the
- * RA. With both debt and long-term saving listed, debt takes half. Tax money
+ * How much goes to each place: the emergency part to the emergency fund, the
+ * long-term part to debt, then the TFSA (up to the yearly limit), then the
+ * RA. With debt and long-term saving both listed, debt takes half. Tax money
  * isn't paid from savings, so it gets no share here.
  */
 export function splitSavings(
-  save: Cents,
+  { emergency, longTerm }: { emergency: Cents; longTerm: Cents },
   spots: readonly Spot[],
-  { fund, monthly }: { fund: Cents; monthly: Cents },
 ): Partial<Record<SpotKey, Cents>> {
   const out: Partial<Record<SpotKey, Cents>> = {};
-  let left = Math.max(0, save);
   const keys = spots.map((s) => s.key);
+  let left = Math.max(0, longTerm);
   const give = (k: SpotKey, cents: Cents) => {
     const c = Math.max(0, Math.min(left, cents));
     if (c > 0) out[k] = (out[k] ?? 0) + c;
     left -= c;
   };
-  if (keys.includes("emergency")) give("emergency", monthly > 0 ? monthly * TARGET_MONTHS - fund : left);
-  const longTerm = keys.filter((k) => k === "tfsa" || k === "ra");
-  if (keys.includes("debt")) give("debt", longTerm.length > 0 ? Math.round(left / 2) : left);
+  if (emergency > 0) out.emergency = emergency;
+  const longTermKeys = keys.filter((k) => k === "tfsa" || k === "ra");
+  if (keys.includes("debt")) give("debt", longTermKeys.length > 0 ? Math.round(left / 2) : left);
   if (keys.includes("tfsa")) give("tfsa", keys.includes("ra") ? SA.tfsaYear : left);
   if (keys.includes("ra")) give("ra", left);
-  // Nowhere left to put it (e.g. the fund is full and nothing else is listed): keep it in the first place.
-  if (left > 0 && keys[0] && keys[0] !== "tax") give(keys[0], left);
+  const first = keys.find((k) => k !== "tax" && k !== "emergency");
+  if (left > 0 && first) give(first, left);
   return out;
 }

@@ -51,6 +51,25 @@ describe("splitMoney", () => {
   });
 });
 
+describe("emergency fund and long-term savings", () => {
+  it("two-thirds to the emergency fund under a month, half up to six, none after", () => {
+    const starter = splitMoney(base);
+    expect(starter.emergency).toBe(Math.round(starter.save * 2 / 3));
+    expect(starter.emergency + starter.longTerm).toBe(starter.save);
+    const building = splitMoney({ ...base, emergencyFund: 2 * 824500 });
+    expect(building.emergency).toBe(Math.round(building.save / 2));
+    const full = splitMoney({ ...base, emergencyFund: 6 * 824500 });
+    expect(full).toMatchObject({ emergency: 0, longTerm: full.save });
+  });
+
+  it("never puts more in the emergency fund than it needs to reach six months", () => {
+    const r = splitMoney({ ...base, amount: 5000000, emergencyFund: 6 * 824500 - 10000 });
+    expect(r.stage).toBe("building");
+    expect(r.emergency).toBe(10000);
+    expect(r.longTerm).toBe(r.save - 10000);
+  });
+});
+
 describe("splitMoney near the end of a cycle", () => {
   it("keeps the next cycle's essentials and spreads spending over both cycles", () => {
     // 5 days left, R679 still due, January needs R8 245: R29 000 in the bank.
@@ -59,6 +78,8 @@ describe("splitMoney near the end of a cycle", () => {
     expect(r.nextNeeds).toBe(824500);
     expect(r.stage).toBe("starter");
     expect(r.save).toBe(1003800);
+    expect(r.emergency).toBe(669200);
+    expect(r.longTerm).toBe(334600);
     expect(r.personalPerDay).toBe(Math.floor(1003800 / 36));
   });
 

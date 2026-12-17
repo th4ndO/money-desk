@@ -8,7 +8,7 @@ import { NEXT_CYCLE_WITHIN, type SplitMode, TARGET_MONTHS, TAX_RATE, splitMoney 
 import { getSplitContext } from "@/lib/split-data";
 import { WhereToSave } from "@/components/WhereToSave";
 import { getRecurring } from "@/lib/data";
-import { hasDebt, splitSavings, whereToSave } from "@/lib/where-to-save";
+import { emergencyPots, hasDebt, savingsPots, splitSavings, tfsaPot, whereToSave } from "@/lib/where-to-save";
 import { ApplySplitForm } from "./forms";
 
 export const metadata = { title: "Save & spend" };
@@ -40,8 +40,10 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
   const next = r && r.nextNeeds > 0 ? ctx.next : null;
   const spendDays = p.daysLeft + (next ? p.nextDays : 0);
   const spots = r ? whereToSave({ fundMonths: r.fundMonths, debt: hasDebt(recurring) }) : [];
-  const savingsSplit = r ? splitSavings(r.save, spots, { fund: p.emergencyFund, monthly: p.monthlyEssentials }) : {};
-  const emergencyPot = ctx.reserves.find((x) => x.spendable)?.name;
+  const savingsSplit = r ? splitSavings(r, spots) : {};
+  const fundPot = ctx.reserves.length > 0 ? emergencyPots(ctx.reserves)[0] : undefined;
+  const longPots = savingsPots(ctx.reserves);
+  const longPot = tfsaPot(longPots) ?? longPots[0];
 
   return (
     <div className="space-y-6">
@@ -87,16 +89,17 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
           )}
 
           <div className="flex h-4 overflow-hidden rounded-full border border-border" role="img"
-            aria-label={`Tax ${pct(r.tax, amount)}%, needs ${pct(r.needs, amount)}%, save ${pct(r.save, amount)}%, personal ${pct(r.personal, amount)}%`}>
-            {r.tax > 0 && <span className="bg-warn" style={{ width: `${(r.tax / amount) * 100}%` }} />}
+            aria-label={`Tax ${pct(r.tax, amount)}%, needs ${pct(r.needs, amount)}%, emergency fund ${pct(r.emergency, amount)}%, save ${pct(r.longTerm, amount)}%, personal ${pct(r.personal, amount)}%`}>
+            {r.tax > 0 && <span className="bg-bad" style={{ width: `${(r.tax / amount) * 100}%` }} />}
             {r.needs > 0 && <span className="bg-muted" style={{ width: `${(r.needs / amount) * 100}%` }} />}
-            {r.save > 0 && <span className="bg-good" style={{ width: `${(r.save / amount) * 100}%` }} />}
+            {r.emergency > 0 && <span className="bg-warn" style={{ width: `${(r.emergency / amount) * 100}%` }} />}
+            {r.longTerm > 0 && <span className="bg-good" style={{ width: `${(r.longTerm / amount) * 100}%` }} />}
             {r.personal > 0 && <span className="bg-accent" style={{ width: `${(r.personal / amount) * 100}%` }} />}
           </div>
 
           <ul className="space-y-3">
             {r.tax > 0 && (
-              <SplitRow swatch="bg-warn" label="Set aside for tax" cents={r.tax} share={pct(r.tax, amount)}>
+              <SplitRow swatch="bg-bad" label="Set aside for tax" cents={r.tax} share={pct(r.tax, amount)}>
                 {TAX_RATE * 100}%, the lowest bracket.
               </SplitRow>
             )}
@@ -112,17 +115,32 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
                 <> + {next.name} <Money cents={r.nextNeeds} /></>
               )}
             </SplitRow>
-            <SplitRow swatch="bg-good" label="Save" cents={r.save} share={pct(r.save, amount)} testId="split-save">
-              {r.stage === "short" ? (
-                <>Needs come first</>
-              ) : r.stage === "starter" ? (
-                <>Savings cover less than one month. Half goes here.</>
-              ) : r.stage === "building" ? (
-                <>Savings cover {months} months. Aim for {TARGET_MONTHS}.</>
-              ) : (
-                <>Savings cover {months} months. Goal reached.</>
-              )}
-            </SplitRow>
+            {r.stage === "short" ? (
+              <SplitRow swatch="bg-good" label="Save" cents={0} share={0} testId="split-save">
+                Needs come first
+              </SplitRow>
+            ) : (
+              <>
+                {r.stage !== "full" && (
+                  <SplitRow swatch="bg-warn" label="Emergency fund" cents={r.emergency} share={pct(r.emergency, amount)} testId="split-emergency">
+                    {fundPot ? <>Into {fundPot.name}. </> : null}
+                    {r.stage === "starter" ? (
+                      <>Covers less than one month. Aim for {TARGET_MONTHS}.</>
+                    ) : (
+                      <>Covers {months} months. Aim for {TARGET_MONTHS}.</>
+                    )}
+                  </SplitRow>
+                )}
+                <SplitRow swatch="bg-good" label="Save" cents={r.longTerm} share={pct(r.longTerm, amount)} testId="split-save">
+                  {longPot ? <>Into {longPot.name}. </> : null}
+                  {r.stage === "full" ? (
+                    <>Emergency fund covers {months} months. Goal reached.</>
+                  ) : (
+                    <>Long-term money. Leave it to grow.</>
+                  )}
+                </SplitRow>
+              </>
+            )}
             <SplitRow swatch="bg-accent" label="Yours to spend" cents={r.personal} share={pct(r.personal, amount)} testId="split-personal">
               {r.personal > 0 ? (
                 <>
@@ -146,28 +164,35 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
                 tax={setAsideTax}
                 reserves={ctx.reserves.map(({ id, name }) => ({ id, name }))}
                 personalEnvelope={ctx.personalEnvelope?.name ?? null}
-                save={r.save}
+                emergency={r.emergency}
+                longTerm={r.longTerm}
+                fundPot={fundPot?.id ?? null}
+                longPot={longPot?.id ?? null}
               />
             </section>
           ) : mode === "have" && r.save > 0 ? (
             <p className="notice text-sm">
-              Today, move {formatZAR(r.save)} to your savings account and add it on{" "}
-              <Link href="/reserves" className="link">Reserves</Link>.
+              Today, move{" "}
+              {[
+                r.emergency > 0 && `${formatZAR(r.emergency)} to ${fundPot?.name ?? "your emergency fund"}`,
+                r.longTerm > 0 && `${formatZAR(r.longTerm)} to ${longPot?.name ?? "a long-term savings account"}`,
+              ].filter(Boolean).join(" and ")}
+              , then update them on <Link href="/reserves" className="link">Reserves</Link>.
             </p>
           ) : null}
         </section>
       )}
 
       {r && r.save > 0 && (
-        <WhereToSave spots={spots} months={r.fundMonths} amounts={savingsSplit} taxAmount={r.tax} emergencyPot={emergencyPot} />
+        <WhereToSave spots={spots} months={r.fundMonths} amounts={savingsSplit} taxAmount={r.tax} pots={{ emergency: fundPot?.name, tfsa: tfsaPot(longPots)?.name }} />
       )}
 
       <details className="card text-sm">
         <summary className="font-medium">How it works</summary>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li><strong>Needs first.</strong> Bills and everyday envelopes are kept aside. In the last {NEXT_CYCLE_WITHIN} days of a cycle, the next one&apos;s too.</li>
-          <li><strong>Then save.</strong> 40% of what&apos;s left (50/30/20 rule).</li>
-          <li><strong>Emergency fund.</strong> Half is saved until you have one month of essentials. Aim for 6.</li>
+          <li><strong>Then save.</strong> 40% of what&apos;s left (50/30/20 rule), half while the emergency fund covers under a month.</li>
+          <li><strong>Emergency fund.</strong> Your spendable pots. Two-thirds of savings go here under a month, half up to 6 months, then none.</li>
           <li><strong>Tax.</strong> {TAX_RATE * 100}% covers the lowest bracket. Check with SARS.</li>
         </ol>
         <details>

@@ -13,7 +13,7 @@ const session = { access_token: sign({ sub, email, role: "authenticated", aud: "
 
 // December 2026 has only Wi-Fi (R679) left to pay. A usual month's essentials
 // are R8 245 (bills R5 383 + Groceries, Transport, Profound Productions).
-// R6 556.28 saved, the Flexi deposit is the spendable pot.
+// R6 556.28 saved; only the Flexi deposit (R3 085) is the emergency fund.
 const bill = (name, cents, cat) => `('${sub}', '${name}', 'bill', ${cents}, 1, '${cat}')`;
 sql(`
 truncate public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist;
@@ -47,19 +47,26 @@ const check = (n, c, d = "") => { results.push(c); console.log(`${c ? "PASS" : "
 const row = async (id) => (await p.getByTestId(id).textContent()).replace(/\s+/g, " ");
 
 await p.goto(BASE + "/split?mode=have&amount=29000");
-const needs = await row("split-needs"), save = await row("split-save"), personal = await row("split-personal");
+const needs = await row("split-needs"), save = await row("split-save"), personal = await row("split-personal"), fund = await row("split-emergency");
 // Needs: R679 now + R8 245 for January = R8 924. Free R20 076, halved while under a month.
 check("keeps January's essentials", needs.includes("R8 924") && needs.includes("January 2027") && needs.includes("R8 245"), needs);
-check("months come from a usual month, not what's left of December", save.includes("R10 038") && save.includes("less than one month") && !save.includes("Goal reached"), save);
+// R10 038 saved: two-thirds to the emergency fund, a third to long-term savings.
+check("emergency fund gets R6 692 into the Flexi deposit", fund.includes("R6 692") && fund.includes("FNB Flexi Fixed Deposit") && fund.includes("less than one month"), fund);
+check("savings get R3 346 into the tax-free account", save.includes("R3 346") && save.includes("FNB Tax Free Cash Deposit") && !save.includes("Goal reached"), save);
 // 6 days of December (17–22) + 31 of January.
 check("spending is spread to the end of January", personal.includes("R10 038") && personal.includes("R271.29") && personal.includes("37 days") && personal.includes("end of January 2027"), personal);
 
 const where = (await p.getByRole("region", { name: "Where to put savings" }).textContent()).replace(/\s+/g, " ");
-check("savings months are about 0.8", where.includes("0.8 months saved"), where);
-check("emergency fund comes first and gets all R10 038", where.includes("1. Emergency fund") && where.includes("R10 038"), where);
-check("names the spendable pot as the emergency fund", where.includes("Your FNB Flexi Fixed Deposit"), where);
+check("months count the emergency fund only (R3 085 ÷ R8 245)", where.includes("0.4 months covered"), where);
+check("emergency fund first with R6 692, in the Flexi deposit", where.includes("1. Emergency fund") && where.includes("R6 692") && where.includes("Your FNB Flexi Fixed Deposit"), where);
+check("tax-free savings second with R3 346, in the tax-free account", where.includes("2. Tax-free savings account") && where.includes("R3 346") && where.includes("Your FNB Tax Free Cash Deposit"), where);
 check("debt waits until the fund is full", !where.includes("Pay debt off sooner"), where);
+check("says where to move each part", (await p.textContent("main")).replace(/\u00a0/g, " ").includes("move R6 692 to FNB Flexi Fixed Deposit and R3 346 to FNB Tax Free Cash Deposit"));
 await p.screenshot({ path: "/var/tmp/e2e/near-end.png", fullPage: true });
+
+await p.goto(BASE + "/reserves");
+const hero = (await p.locator("section.hero").textContent()).replace(/\s+/g, " ");
+check("Reserves separates emergency fund and savings", hero.includes("EmergencyR3 085") && hero.includes("SavingsR3 471.28") && hero.includes("0.4 mo"), hero);
 
 await b.close();
 const pass = results.filter(Boolean).length;

@@ -6,7 +6,7 @@ import type { ReserveRow } from "@/lib/types";
 import { WhereToSave } from "@/components/WhereToSave";
 import { getRecurring } from "@/lib/data";
 import { todayJHB } from "@/lib/dates";
-import { hasDebt, monthlyEssentials, whereToSave } from "@/lib/where-to-save";
+import { emergencyPots, hasDebt, monthlyEssentials, savingsPots, tfsaPot, whereToSave } from "@/lib/where-to-save";
 import { DeleteReserve, ReserveForm } from "./forms";
 
 export const metadata = { title: "Reserves" };
@@ -22,8 +22,12 @@ export default async function ReservesPage() {
   const recurring = await getRecurring(supabase);
   const essentials = monthlyEssentials(recurring, todayJHB());
   const total = reserves.reduce((s, r) => s + r.balance_cents, 0);
-  const spendable = reserves.filter((r) => r.spendable).reduce((s, r) => s + r.balance_cents, 0);
-  const months = essentials > 0 ? total / essentials : null;
+  const fundPots = emergencyPots(reserves);
+  const longPots = savingsPots(reserves);
+  const fund = fundPots.reduce((s, r) => s + r.balance_cents, 0);
+  const saved = total - fund;
+  // Months the emergency fund alone would cover; investments don't count.
+  const months = essentials > 0 ? fund / essentials : null;
   const spots = whereToSave({ fundMonths: months ?? 0, debt: hasDebt(recurring) });
 
   return (
@@ -34,16 +38,16 @@ export default async function ReservesPage() {
         <p className="hero-amount relative z-10 mt-2"><Money cents={total} /></p>
         <dl className="hero-stats relative z-10">
           <div>
-            <dt>Spendable</dt>
-            <dd><Money cents={spendable} /></dd>
+            <dt>Emergency</dt>
+            <dd><Money cents={fund} /></dd>
           </div>
           <div>
-            <dt>Pots</dt>
-            <dd className="money">{reserves.length}</dd>
+            <dt>Savings</dt>
+            <dd><Money cents={saved} /></dd>
           </div>
           <div>
-            <dt>Months saved</dt>
-            <dd className="money">{months === null ? "–" : months < 10 ? months.toFixed(1).replace(/\.0$/, "") : Math.round(months)}</dd>
+            <dt>Covers</dt>
+            <dd className="money">{months === null ? "–" : `${months < 10 ? months.toFixed(1).replace(/\.0$/, "") : Math.round(months)} mo`}</dd>
           </div>
         </dl>
       </section>
@@ -60,7 +64,7 @@ export default async function ReservesPage() {
                       <p className="truncate font-medium">{r.name}</p>
                       {r.notes && <p className="truncate text-sm text-muted">{r.notes}</p>}
                     </div>
-                    {r.spendable && <Pill tone="accent">Spendable</Pill>}
+                    {r.spendable && <Pill tone="accent">Emergency</Pill>}
                     <Money cents={r.balance_cents} className="font-semibold" />
                   </summary>
                   <div className="mt-3 space-y-2">
@@ -73,7 +77,7 @@ export default async function ReservesPage() {
           </ul>
         )}
       </section>
-      <WhereToSave spots={spots} months={months} emergencyPot={reserves.find((r) => r.spendable)?.name} />
+      <WhereToSave spots={spots} months={months} pots={{ emergency: fundPots[0]?.name, tfsa: tfsaPot(longPots)?.name }} />
       <section className="card" aria-labelledby="add-reserve">
         <h2 id="add-reserve" className="mb-4 font-semibold">Add a pot</h2>
         <ReserveForm />

@@ -53,15 +53,17 @@ await p.waitForURL(/\/split\?/); await settle();
 
 // 2. R4 700 in the account: needs R3 200 (R1 000 due + R2 200 in everyday envelopes),
 //    R1 500 free, halved because savings are under a month of essentials (R6 000).
-const needs = await row("split-needs"), save = await row("split-save"), personal = await row("split-personal");
+//    Of the R750 saved, two-thirds (R500) goes to the emergency fund, R250 to long-term savings.
+const needs = await row("split-needs"), save = await row("split-save"), personal = await row("split-personal"), fund = await row("split-emergency");
 check("needs: bills due plus everyday envelopes", needs.includes("R3 200") && needs.includes("R1 000") && needs.includes("R2 200"), needs);
-check("save: half while under one month", save.includes("R750") && save.includes("50%") === false && save.includes("less than one month"), save);
+check("emergency fund: two-thirds of the R750 saved", fund.includes("R500") && fund.includes("less than one month"), fund);
+check("save: the other third, long term", save.includes("R250") && save.includes("Long-term"), save);
 check("personal: the rest, per day for 11 days", personal.includes("R750") && personal.includes("R68.18") && personal.includes("11 days"), personal);
 check("personal: warns the envelope holds more", personal.includes("R1 000"), personal);
-check("have mode suggests moving savings", (await p.textContent("main")).includes("move R750 to your savings account"));
+check("have mode suggests moving savings", (await p.textContent("main")).replace(/\u00a0/g, " ").includes("move R500 to Savings and R250 to a long-term savings account"));
 check("nothing written for money already held", sql("select count(*) from income") === "1");
 const where = await p.locator("section[aria-labelledby=where-title]").textContent().catch(() => "");
-check("recommends an emergency fund first while under a month", where.includes("1. Emergency fund") && !where.includes("Tax-free savings account"), where);
+check("recommends an emergency fund first, long-term savings second", where.includes("1. Emergency fund") && where.includes("2. Tax-free savings account") && where.includes("R500") && where.includes("R250"), where);
 await p.goto(BASE + "/reserves"); await settle();
 check("Reserves shows where to put savings", (await p.textContent("main")).includes("Where to put savings"));
 await p.goBack(); await settle();
@@ -80,7 +82,7 @@ await p.getByRole("button", { name: "Work it out" }).click();
 await p.waitForURL(/mode=received/); await settle();
 await p.getByText("already fully funded").waitFor({ timeout: 8000 });
 check("received: plan already funded", (await row("split-needs")).includes("already fully funded"));
-check("received: R820 saved", (await row("split-save")).includes("R820"));
+check("received: R820 saved, split R546.67 / R273.33", (await row("split-emergency")).includes("R546.67") && (await row("split-save")).includes("R273.33"));
 check("received: R820 to spend", (await row("split-personal")).includes("R820"));
 check("tax row shown", (await p.textContent("main")).includes("R360"));
 await shot("received");

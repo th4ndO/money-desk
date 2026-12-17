@@ -6,7 +6,7 @@ import { type ISODate, addDays, daysInclusive } from "./dates";
 import { NEXT_CYCLE_WITHIN, isPersonalEnvelope, type SplitInput } from "./split";
 import { summariseCycle } from "./summary";
 import type { CycleRow } from "./types";
-import { monthlyEssentials } from "./where-to-save";
+import { emergencyPots, monthlyEssentials } from "./where-to-save";
 
 export interface SplitContext {
   cycle: CycleRow | null;
@@ -29,7 +29,8 @@ export async function getSplitContext(supabase: SupabaseClient, today: ISODate):
   ]);
   if (reservesRes.error) throw reservesRes.error;
   const reserves = (reservesRes.data ?? []) as SplitContext["reserves"];
-  const emergencyFund = reserves.reduce((s, r) => s + r.balance_cents, 0);
+  // Only money you can reach at once counts as the emergency fund.
+  const emergencyFund = emergencyPots(reserves).reduce((s, r) => s + r.balance_cents, 0);
   // A normal month from Recurring, not what's left of this cycle: near the
   // end of a cycle that would make savings look like many months.
   const usualMonth = monthlyEssentials(recurring, today);

@@ -11,9 +11,12 @@ import type { Cents } from "./money";
  *     spending. The 50/30/20 rule (Warren & Tyagi, "All Your Worth", 2005)
  *     gives wants 30 and savings 20 of every 100: savings are 2 of every 5
  *     rand once needs are met, i.e. 40%.
- *  3. Emergency fund before anything else. Until it covers one month of
- *     essentials, half of the free money goes to it. The target is 3–6
- *     months of essentials; six for variable earnings (Sanlam, 2026).
+ *  3. Emergency fund first. Until it covers one month of essentials, half
+ *     of the free money is saved, two-thirds of that into the emergency
+ *     fund and the rest into long-term savings; half each up to six months,
+ *     then all long-term. The target is 3–6 months of essentials; six for
+ *     variable earnings (Sanlam, 2026). The emergency fund is the money you
+ *     can reach at once (spendable pots), not investments.
  *  4. Freelance income is taxed. Above the SARS threshold (R99 000 a year
  *     for under-65s, 2026/27) the lowest bracket is 18%, so setting 18% aside
  *     is a cautious amount while taxable income is under R245 100.
@@ -31,7 +34,7 @@ export interface SplitInput {
   essentialsLeft: Cents;
   /** The cycle's plan that isn't funded yet (plan minus pocket, never below 0). */
   planGap: Cents;
-  /** Reserve balances. */
+  /** The emergency fund: spendable reserves (all reserves if none is marked spendable). */
   emergencyFund: Cents;
   /** One month of essentials: bills plus everyday envelopes, savings items left out. */
   monthlyEssentials: Cents;
@@ -50,6 +53,10 @@ export interface SplitInput {
 
 export const TAX_RATE = 0.18;
 export const TARGET_MONTHS = 6;
+/** Of what's saved, the share for the emergency fund while it covers under one month… */
+export const EMERGENCY_SHARE_STARTER = 2 / 3;
+/** …and while it covers one to TARGET_MONTHS months. After that it's all long-term. */
+export const EMERGENCY_SHARE_BUILDING = 1 / 2;
 /** Within this many days of a cycle's end, the next cycle's essentials count as needs. */
 export const NEXT_CYCLE_WITHIN = 7;
 
@@ -60,7 +67,12 @@ export interface SplitResult {
   nextNeeds: Cents;
   /** Needs the amount couldn't cover. */
   shortfall: Cents;
+  /** All saving: emergency + longTerm. */
   save: Cents;
+  /** The part of save for the emergency fund. */
+  emergency: Cents;
+  /** The part of save for long-term savings (TFSA, unit trusts, debt, RA). */
+  longTerm: Cents;
   personal: Cents;
   personalPerDay: Cents;
   /** Share of the money left after needs that goes to savings. */
@@ -86,6 +98,12 @@ export function splitMoney(i: SplitInput): SplitResult {
   const saveShare = stage === "starter" ? 0.5 : 0.4;
   const save = Math.round(free * saveShare);
   const personal = free - save;
+  // Emergency fund first, but not only: long-term savings start growing too.
+  const target = i.monthlyEssentials * TARGET_MONTHS;
+  const fundGap = i.monthlyEssentials > 0 ? Math.max(0, target - i.emergencyFund) : save;
+  const emergencyShare = stage === "starter" ? EMERGENCY_SHARE_STARTER : stage === "building" ? EMERGENCY_SHARE_BUILDING : 0;
+  const emergency = Math.min(fundGap, Math.round(save * emergencyShare));
+  const longTerm = save - emergency;
   const spendDays = i.daysLeft + (i.nextNeeds > 0 ? i.nextDays : 0);
   return {
     tax,
@@ -93,6 +111,8 @@ export function splitMoney(i: SplitInput): SplitResult {
     nextNeeds,
     shortfall,
     save,
+    emergency,
+    longTerm,
     personal,
     personalPerDay: spendDays > 0 ? Math.floor(personal / spendDays) : personal,
     saveShare,

@@ -19,15 +19,15 @@ export function WhereToSave({
   months,
   amounts,
   taxAmount = 0,
-  emergencyPot,
+  pots = {},
 }: {
   spots: Spot[];
   months: number | null;
   amounts?: Partial<Record<SpotKey, Cents>>;
   /** Tax set aside from this money, shown against "Tax money". */
   taxAmount?: Cents;
-  /** The savings pot to use as the emergency fund, if there is one. */
-  emergencyPot?: string;
+  /** Your own pots to name instead of the generic advice. */
+  pots?: { emergency?: string; tfsa?: string };
 }) {
   const amountFor = (k: SpotKey): Cents | null => (k === "tax" ? (taxAmount > 0 ? taxAmount : null) : amounts ? (amounts[k] ?? 0) : null);
   return (
@@ -35,7 +35,7 @@ export function WhereToSave({
       <div className="section-head">
         <h2 id="where-title" className="section-title">Where to put savings</h2>
         {months !== null && (
-          <span className="pill pill-accent">{months < 10 ? months.toFixed(1).replace(/\.0$/, "") : Math.round(months)} months saved</span>
+          <span className="pill pill-accent">{months < 10 ? months.toFixed(1).replace(/\.0$/, "") : Math.round(months)} months covered</span>
         )}
       </div>
       <ol className="list-card">
@@ -60,7 +60,7 @@ export function WhereToSave({
                   )
                 )}
               </div>
-              <p className="mt-0.5 text-sm font-medium">{s.key === "emergency" && emergencyPot ? `Your ${emergencyPot}` : s.where}</p>
+              <p className="mt-0.5 text-sm font-medium">{s.key === "emergency" && pots.emergency ? `Your ${pots.emergency}` : s.key === "tfsa" && pots.tfsa ? `Your ${pots.tfsa}` : s.where}</p>
               <p className="text-sm text-muted">{s.why}</p>
             </div>
           </li>

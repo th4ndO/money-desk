@@ -12,7 +12,10 @@ import { getSplitContext } from "@/lib/split-data";
 const applySchema = z.object({
   amount: zPositiveMoney,
   source: z.string().trim().min(1, "Say where it came from.").max(200),
+  /** Where the emergency-fund part goes. */
   reserve: z.union([z.uuid(), z.literal("")]).optional(),
+  /** Where the long-term savings part goes. */
+  savings_reserve: z.union([z.uuid(), z.literal("")]).optional(),
   tax: zCheckbox,
 });
 
@@ -31,8 +34,10 @@ export async function applySplit(_prev: ActionResult | null, fd: FormData): Prom
   const today = todayJHB();
   const ctx = await getSplitContext(supabase, today);
   if (!ctx.cycle) return fail("Start this cycle first, then split the money.");
-  const { amount, source, reserve, tax } = parsed.data;
-  if (reserve && !ctx.reserves.some((r) => r.id === reserve)) return fail("That reserve is gone. Refresh the page and pick again.");
+  const { amount, source, reserve, savings_reserve: savingsReserve, tax } = parsed.data;
+  for (const id of [reserve, savingsReserve]) {
+    if (id && !ctx.reserves.some((r) => r.id === id)) return fail("That pot is gone. Refresh the page and pick again.");
+  }
   const r = splitMoney({ ...ctx.plan, amount, mode: "received", setAsideTax: tax });
 
   const income = await supabase.from("income").insert({ amount_cents: amount, date: today, source, notes: "Split with Save & spend" });
@@ -43,7 +48,8 @@ export async function applySplit(_prev: ActionResult | null, fd: FormData): Prom
   // Needs for the next cycle go to it if it's started; otherwise they wait in Ready to allocate.
   if (r.needs - r.nextNeeds > 0) rows.push({ cycle_id: ctx.cycle.id, amount_cents: r.needs - r.nextNeeds });
   if (r.nextNeeds > 0 && ctx.next?.id) rows.push({ cycle_id: ctx.next.id, amount_cents: r.nextNeeds });
-  if (r.save > 0 && reserve) rows.push({ reserve_id: reserve, amount_cents: r.save });
+  if (r.emergency > 0 && reserve) rows.push({ reserve_id: reserve, amount_cents: r.emergency });
+  if (r.longTerm > 0 && savingsReserve) rows.push({ reserve_id: savingsReserve, amount_cents: r.longTerm });
   if (r.personal > 0 && ctx.personalEnvelope) rows.push({ cycle_item_id: ctx.personalEnvelope.id, amount_cents: r.personal });
   if (r.tax > 0 && taxPot) rows.push({ reserve_id: taxPot.id, amount_cents: r.tax });
 
