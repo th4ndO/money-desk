@@ -92,13 +92,12 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
   }
   return (
     <div className="space-y-6">
-      <PageHeader title="Allocate" subtitle="Give new money a job." />
+      <PageHeader title="Allocate" />
 
       <section className="card">
         <p className="text-sm text-muted">Ready to allocate</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
         <p className="mt-1 text-sm text-muted">
-          Income not yet given a job.{" "}
           <Link href="/income" className="link">Record income</Link>
         </p>
       </section>
@@ -159,9 +158,6 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
         <HistoryList entries={allocated} empty="Nothing allocated yet." />
       </section>
 
-      <p className="text-sm text-muted">
-        Undo any allocation on the Income page.
-      </p>
     </div>
   );
 }

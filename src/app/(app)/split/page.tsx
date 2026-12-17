@@ -37,7 +37,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Save & spend" subtitle="What to keep, save and spend." />
+      <PageHeader title="Save & spend" />
 
       <form method="get" className="card space-y-4" aria-label="Amount to split">
         <fieldset className="grid grid-cols-2 gap-2">
@@ -89,52 +89,39 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
           <ul className="space-y-3">
             {r.tax > 0 && (
               <SplitRow swatch="bg-warn" label="Set aside for tax" cents={r.tax} share={pct(r.tax, amount)}>
-                {TAX_RATE * 100}% is SARS&apos;s lowest bracket. Keep it apart so provisional tax isn&apos;t a surprise.
+                {TAX_RATE * 100}%, the lowest bracket.
               </SplitRow>
             )}
             <SplitRow swatch="bg-muted" label="Keep for bills and needs" cents={r.needs} share={pct(r.needs, amount)} testId="split-needs">
               {mode === "have" ? (
-                <>
-                  Bills still to pay (<Money cents={p.billsDue} />) plus what&apos;s left in your everyday envelopes (
-                  <Money cents={p.essentialsLeft} />). Don&apos;t touch this.
-                </>
+                <>Bills <Money cents={p.billsDue} /> + envelopes <Money cents={p.essentialsLeft} /></>
               ) : p.planGap > 0 ? (
-                <>This cycle&apos;s plan is <Money cents={p.planGap} /> short. Fund that first so every bill and envelope is covered.</>
+                <>Plan is <Money cents={p.planGap} /> short</>
               ) : (
-                <>This cycle&apos;s plan is already fully funded, so nothing is needed here.</>
+                <>Plan already fully funded</>
               )}
             </SplitRow>
             <SplitRow swatch="bg-good" label="Save" cents={r.save} share={pct(r.save, amount)} testId="split-save">
               {r.stage === "short" ? (
-                <>Nothing to save until your needs are covered.</>
+                <>Needs come first</>
               ) : r.stage === "starter" ? (
-                <>
-                  Your savings (<Money cents={p.emergencyFund} />) cover less than one month of essentials (
-                  <Money cents={p.monthlyEssentials} /> a month). Until they do, half of what&apos;s free goes to savings.
-                </>
+                <>Savings cover less than one month. Half goes here.</>
               ) : r.stage === "building" ? (
-                <>
-                  Your savings cover {months} months of essentials. With income that changes month to month, aim for{" "}
-                  {TARGET_MONTHS}. Saving 40% of what&apos;s free matches the 50/30/20 rule&apos;s 20 for savings to 30 for wants.
-                </>
+                <>Savings cover {months} months. Aim for {TARGET_MONTHS}.</>
               ) : (
-                <>
-                  You have {months} months of essentials saved, past the {TARGET_MONTHS}-month goal. Keep saving 40%, and think
-                  about a tax-free savings account or retirement annuity for money you won&apos;t need soon.
-                </>
+                <>Savings cover {months} months. Goal reached.</>
               )}
             </SplitRow>
             <SplitRow swatch="bg-accent" label="Yours to spend" cents={r.personal} share={pct(r.personal, amount)} testId="split-personal">
               {r.personal > 0 ? (
                 <>
-                  Spend it on anything, guilt-free: about <Money cents={r.personalPerDay} /> a day for the {p.daysLeft}{" "}
-                  {p.daysLeft === 1 ? "day" : "days"} left.
+                  <Money cents={r.personalPerDay} /> a day for {p.daysLeft} {p.daysLeft === 1 ? "day" : "days"}.
                   {mode === "have" && ctx.personalLeft > r.personal && (
-                    <> Your personal envelopes still hold <Money cents={ctx.personalLeft} />, more than this: try to spend only this much.</>
+                    <> Your envelopes hold <Money cents={ctx.personalLeft} />; spend only this.</>
                   )}
                 </>
               ) : (
-                <>Nothing spare for extras right now.</>
+                <>Nothing spare yet</>
               )}
             </SplitRow>
           </ul>
@@ -159,17 +146,14 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
         </section>
       )}
 
-      <section className="space-y-3 text-sm" aria-labelledby="how-title">
-        <h2 id="how-title" className="section-title">How it works</h2>
-        <ol className="list-decimal space-y-2 pl-5">
+      <details className="card text-sm">
+        <summary className="font-medium">How it works</summary>
+        <ol className="mt-2 list-decimal space-y-2 pl-5">
           <li><strong>Needs first.</strong> Bills and everyday envelopes are kept aside.</li>
           <li><strong>Then save.</strong> 40% of what&apos;s left (50/30/20 rule).</li>
           <li><strong>Emergency fund.</strong> Half is saved until you have one month of essentials. Aim for 6.</li>
           <li><strong>Tax.</strong> {TAX_RATE * 100}% covers the lowest bracket. Check with SARS.</li>
         </ol>
-        <p className="text-muted">
-          Guidelines, not rules. Savings means your Reserves.
-        </p>
         <details>
           <summary className="link cursor-pointer">Sources</summary>
           <ul className="link-list mt-2">
@@ -178,7 +162,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
             ))}
           </ul>
         </details>
-      </section>
+      </details>
     </div>
   );
 }

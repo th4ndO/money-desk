@@ -35,13 +35,6 @@ export interface AttentionInput {
 const SOON_DAYS = 3;
 const QUIET_DAYS = 7;
 
-const names = (list: { name: string }[]) =>
-  list.length <= 3 ? joinNames(list.map((b) => b.name)) : `${list.slice(0, 2).map((b) => b.name).join(", ")} and ${list.length - 2} more`;
-
-function joinNames(n: string[]) {
-  return n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
-}
-
 export function needsAttention(i: AttentionInput): AttentionItem[] {
   const out: AttentionItem[] = [];
   const dated = i.items.filter((x) => x.kind !== "envelope" && !x.paid && x.due_date);
@@ -53,7 +46,7 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "overdue",
       tone: "bad",
       title: overdue.length === 1 ? `${overdue[0].name} was due ${formatShortDate(overdue[0].due_date!)}` : `${overdue.length} bills were due before today`,
-      detail: `${overdue.length === 1 ? "" : `${names(overdue)}: `}${formatZAR(total)}. Paid? Tick ${overdue.length === 1 ? "it" : "them"} off.`,
+      detail: formatZAR(total),
       itemIds: overdue.map((b) => b.id),
     });
   }
@@ -75,9 +68,9 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
 
   for (const e of i.envelopes) {
     if (e.remaining < 0) {
-      out.push({ kind: "envelope-over", tone: "bad", title: `${e.name} is ${formatZAR(-e.remaining)} over`, detail: "Move money in.", href: "/allocate" });
+      out.push({ kind: "envelope-over", tone: "bad", title: `${e.name} is ${formatZAR(-e.remaining)} over`, href: "/allocate" });
     } else if (e.planned > 0 && e.remaining > 0 && e.remaining <= e.planned * 0.2 && i.daysLeft > SOON_DAYS) {
-      out.push({ kind: "envelope-low", tone: "warn", title: `${e.name}: ${formatZAR(e.remaining)} left`, detail: `${i.daysLeft} days to go.` });
+      out.push({ kind: "envelope-low", tone: "warn", title: `${e.name}: ${formatZAR(e.remaining)} left` });
     }
   }
 
@@ -87,7 +80,6 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "close-previous",
       tone: "info",
       title: `${month} has ended`,
-      detail: "Review and close it.",
       href: `/cycles/${i.unclosedPrevious.id}`,
     });
   }
@@ -98,7 +90,6 @@ export function needsAttention(i: AttentionInput): AttentionItem[] {
       kind: "quiet",
       tone: "info",
       title: i.lastEntryOn ? `Nothing logged since ${formatShortDate(i.lastEntryOn)}` : "Nothing logged this cycle yet",
-      detail: "Catch up: check against your bank.",
       href: "#bank",
     });
   }

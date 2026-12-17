@@ -23,7 +23,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
 
   return (
     <div className="space-y-4">
-      <PageHeader title="History" subtitle="Every rand in and out." />
+      <PageHeader title="History" />
       <nav aria-label="Filter" className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link
@@ -37,9 +37,6 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         ))}
       </nav>
       <HistoryList entries={entries} empty="Nothing here yet." />
-      <p className="text-xs text-muted">
-        Untick bills on the cycle page.
-      </p>
     </div>
   );
 }

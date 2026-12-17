@@ -117,12 +117,7 @@ export default async function Dashboard() {
 
       {lastEntryOn === null && !closed && (
         <section className="notice space-y-1 text-sm" aria-label="First steps">
-          <p className="font-medium">Two things to do next:</p>
-          <ol className="list-decimal space-y-0.5 pl-5">
-            <li><Link href="/income" className="link">Add your money</Link>, then allocate it.</li>
-            <li>Tap <strong>Log</strong> each time you spend.</li>
-          </ol>
-          <p><Link href="/guide" className="link tap">Read the two-minute guide</Link></p>
+          <p><Link href="/income" className="link">Add your money</Link>, then tap <strong>Log</strong> when you spend.</p>
         </section>
       )}
 
@@ -152,13 +147,7 @@ export default async function Dashboard() {
         >
           <span>
             <span className="block font-medium">Save &amp; spend</span>
-            <span className="block text-sm text-muted">
-              {bank.balance !== null ? (
-                <>Split your <Money cents={bank.balance} /></>
-              ) : (
-                "Split your money"
-              )}
-            </span>
+            {bank.balance !== null && <Money cents={bank.balance} className="block text-sm text-muted" />}
           </span>
           <span aria-hidden className="text-muted">›</span>
         </Link>
@@ -182,7 +171,6 @@ export default async function Dashboard() {
         <div className="card">
           <p className="text-sm text-muted">Safe per day</p>
           <p className="mt-1 text-xl font-semibold"><Money cents={s.safePerDay} /></p>
-          <p className="text-xs text-muted">from envelopes</p>
         </div>
         <div className="card">
           <p className="text-sm text-muted">Bills paid</p>
@@ -209,7 +197,6 @@ export default async function Dashboard() {
       <section aria-labelledby="env-title">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 id="env-title" className="section-title">Envelopes</h2>
-          <span className="text-sm text-muted">Tap to log</span>
         </div>
         <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} />
         {s.unplannedSpent > 0 && (
@@ -222,9 +209,6 @@ export default async function Dashboard() {
       <Link href={`/cycles/${cycle.id}`} className="card flex items-center justify-between gap-3 hover:border-accent">
         <span>
           <span className="block font-medium">All of {cycle.name}</span>
-          <span className="block text-sm text-muted">
-            Bills, totals, edits
-          </span>
         </span>
         <span aria-hidden className="text-muted">›</span>
       </Link>

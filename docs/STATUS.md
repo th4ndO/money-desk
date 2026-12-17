@@ -94,8 +94,9 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 - Green theme: emerald → teal gradient for the big moments: the "Left in pocket" card on Today (with a
   spent bar and a count-up number), the Log button, primary buttons, ticks. Frosted bottom bar.
   Green and teal icon tiles on More. Phone status bar and app colours match.
-- Short copy: explanations cut to a line or less across Today, bank check, attention items, Income,
-  Allocate, Save & spend, Settings and notifications. The guide keeps the full detail. Envelope bars turn amber at 80% used, red when over.
+- Minimal copy: no page subtitles, no hint lines on More, no footnotes. Attention items show a title
+  and, at most, an amount. Save & spend's reasoning sits behind "How it works". The guide is a
+  third of its old length. Envelope bars turn amber at 80% used, red when over.
 - Motion: sections ease in, bars grow, ticks pop, messages slide up, buttons press in. All of it is
   switched off by the phone's Reduce Motion setting.
 - iPhone fix: date fields were wider and taller than other fields and stuck out of their cards.

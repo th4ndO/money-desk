@@ -38,11 +38,6 @@ export function BankCheckCard({
 
       {fresh && check && <Result check={check} balance={balance ?? 0} />}
 
-      {!fresh && (
-        <p className="text-sm text-muted">
-          Enter what your banking app shows.
-        </p>
-      )}
 
       <ActionForm action={saveBankBalance} resetOnSuccess className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
@@ -70,17 +65,11 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
             <Money cents={gap} className="text-xl font-semibold" />{" "}
             <span>extra in your bank.</span>
           </p>
-          <p className="text-sm text-muted">
-            Give it a job.
-          </p>
         </div>
       ) : (
         <div className="space-y-1">
           <p>
             <Money cents={-gap} className="text-xl font-semibold text-bad" /> <span>less than Money Desk expects.</span>
-          </p>
-          <p className="text-sm text-muted">
-            Probably spending you didn&apos;t log.
           </p>
         </div>
       )}
@@ -118,9 +107,6 @@ function Result({ check, balance }: { check: BankCheck; balance: number }) {
           <dt className="font-semibold">{gap >= 0 ? "Unknown to Money Desk" : "Missing"}</dt>
           <dd className="text-right font-semibold"><Money cents={gap} signed /></dd>
         </dl>
-        <p className="mt-2 text-xs text-muted">
-          Reserves count as being in this account.
-        </p>
       </details>
     </div>
   );

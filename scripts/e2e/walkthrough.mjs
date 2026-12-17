@@ -143,7 +143,7 @@ check("next offer moves on to February", (await page.textContent("main")).includ
 // 9. Recurring page
 await go("/recurring");
 main = await page.textContent("main");
-check("recurring explains changes apply to future cycles", main.includes("apply to new cycles only"));
+check("recurring explains changes apply to future cycles", main.includes("Applies to new cycles only"));
 check("rent shows as switched off", main.includes("Rent") && main.includes("Off"));
 await noSideScroll("recurring");
 await shot("05-recurring");

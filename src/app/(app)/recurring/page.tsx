@@ -38,9 +38,9 @@ export default async function RecurringPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Recurring" subtitle="Copied into each new cycle." />
+      <PageHeader title="Recurring" />
       <p className="notice text-sm">
-        Changes apply to new cycles only.
+        Applies to new cycles only.
         {next && (
           <>
             {" "}The next cycle, {next.name}, would plan <Money cents={nextTotal} />.

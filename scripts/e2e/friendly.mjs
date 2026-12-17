@@ -35,7 +35,7 @@ check("adding the basics confirms", await toast("Added 3 items"));
 await settle();
 check("the cycle started by itself", await seen("November 2026"));
 check("three recurring items, renamed one kept", sql("select string_agg(name || ':' || kind, ',' order by sort_order) from recurring_items") === "Rent:bill,Groceries:envelope,Taxi:envelope");
-check("first steps shown until something is logged", await seen("Two things to do next"));
+check("first steps shown until something is logged", await seen("Add your money"));
 
 // 2. Needs attention: Rent was due 1 Nov and isn't ticked.
 check("overdue rent is flagged", await seen("Rent was due 1 Nov", attention()));

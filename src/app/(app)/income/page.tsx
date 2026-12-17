@@ -84,7 +84,7 @@ export default async function IncomePage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Income" subtitle="What came in, and how long it lasts." />
+      <PageHeader title="Income" />
 
       <section className="card flex flex-wrap items-center justify-between gap-3" aria-labelledby="ready-title">
         <div>
@@ -134,9 +134,6 @@ export default async function IncomePage() {
                 ))}
               </ul>
             </details>
-            <p className="text-xs text-muted">
-              Future cycles use your Recurring amounts.
-            </p>
           </>
         ) : (
           <p className="text-muted">Enter your bank balance to see how long it lasts.</p>

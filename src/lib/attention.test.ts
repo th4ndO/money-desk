@@ -31,7 +31,6 @@ describe("needsAttention", () => {
     expect(a.kind).toBe("overdue");
     expect(a.title).toBe("2 bills were due before today");
     expect(a.itemIds).toEqual(["b", "a"]);
-    expect(a.detail).toContain("Gym and Rent");
     expect(a.detail).toContain("R150");
   });
 

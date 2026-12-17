@@ -86,9 +86,6 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
   return (
     <section id="notifications" className="card scroll-mt-4 space-y-3" aria-labelledby="notify-title">
       <h2 id="notify-title" className="font-semibold">Notifications</h2>
-      <p className="text-sm text-muted">
-        One note around 7am, only when something needs you.
-      </p>
 
       {!publicKey || !prefs ? (
         <p className="notice text-sm">Not set up yet.</p>
@@ -129,7 +126,6 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
           <Check
             name="details"
             label="Show bill names and amounts"
-            hint="Off keeps amounts off your lock screen."
             on={prefs.details}
           />
           <SubmitButton className="btn btn-secondary btn-sm" pending="Saving…">Save</SubmitButton>

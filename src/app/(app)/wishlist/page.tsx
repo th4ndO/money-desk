@@ -59,7 +59,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Wish list" subtitle="Things to buy one day." />
+      <PageHeader title="Wish list" />
 
       <section className="grid grid-cols-2 gap-3">
         <div className="card">

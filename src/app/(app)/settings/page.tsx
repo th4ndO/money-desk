@@ -47,9 +47,6 @@ export default async function SettingsPage() {
       {empty && (
         <section className="card space-y-3" aria-labelledby="start-title">
           <h2 id="start-title" className="font-semibold">Starting data</h2>
-          <p className="text-sm text-muted">
-            Loads your bills, envelopes, cycles, reserves and to-dos. Only while Money Desk is empty.
-          </p>
           <LoadStartingData />
         </section>
       )}
@@ -59,14 +56,10 @@ export default async function SettingsPage() {
       <section className="card space-y-3" aria-labelledby="cycle-title">
         <h2 id="cycle-title" className="font-semibold">Cycles</h2>
         <StartDayForm day={settings.cycle_start_day} />
-        <p className="text-sm text-muted">
-          Applies to new cycles.
-        </p>
       </section>
 
       <section className="card space-y-3" aria-labelledby="export-title">
         <h2 id="export-title" className="font-semibold">Back up</h2>
-        <p className="text-sm text-muted">Download one now and then.</p>
         <a href="/export/json" className="btn btn-primary" download>Download full backup (JSON)</a>
         <details>
           <summary className="text-sm text-muted hover:text-text">Spreadsheet files (CSV)</summary>
@@ -85,9 +78,6 @@ export default async function SettingsPage() {
 
       <section className="card space-y-3" aria-labelledby="pin-title">
         <h2 id="pin-title" className="font-semibold">PIN</h2>
-        <p className="text-sm text-muted">
-          Needed on a new device. Five wrong tries lock it for 15 minutes.
-        </p>
         <ChangePinForm />
       </section>
 

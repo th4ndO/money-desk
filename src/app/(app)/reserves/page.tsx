@@ -20,7 +20,7 @@ export default async function ReservesPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Reserves" subtitle="Savings pots, updated by hand." />
+      <PageHeader title="Reserves" />
       <section className="grid grid-cols-2 gap-3">
         <div className="card"><p className="text-sm text-muted">Total</p><p className="mt-1 text-xl font-semibold"><Money cents={total} /></p></div>
         <div className="card"><p className="text-sm text-muted">Spendable</p><p className="mt-1 text-xl font-semibold"><Money cents={spendable} /></p></div>
