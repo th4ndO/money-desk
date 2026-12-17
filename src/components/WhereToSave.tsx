@@ -1,4 +1,6 @@
-import { SA, type Spot } from "@/lib/where-to-save";
+import { Money } from "@/components/Money";
+import type { Cents } from "@/lib/money";
+import { SA, type Spot, type SpotKey } from "@/lib/where-to-save";
 
 const ICON: Record<Spot["key"], { d: string; tone: string }> = {
   emergency: { d: "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z", tone: "tone-info" },
@@ -8,8 +10,26 @@ const ICON: Record<Spot["key"], { d: string; tone: string }> = {
   tax: { d: "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4", tone: "tone-plain" },
 };
 
-/** Ranked places to put savings, with a one-line reason each. */
-export function WhereToSave({ spots, months }: { spots: Spot[]; months: number | null }) {
+/**
+ * Ranked places to put savings, with a one-line reason each. With `amounts`,
+ * each place also says how much of this money goes there.
+ */
+export function WhereToSave({
+  spots,
+  months,
+  amounts,
+  taxAmount = 0,
+  emergencyPot,
+}: {
+  spots: Spot[];
+  months: number | null;
+  amounts?: Partial<Record<SpotKey, Cents>>;
+  /** Tax set aside from this money, shown against "Tax money". */
+  taxAmount?: Cents;
+  /** The savings pot to use as the emergency fund, if there is one. */
+  emergencyPot?: string;
+}) {
+  const amountFor = (k: SpotKey): Cents | null => (k === "tax" ? (taxAmount > 0 ? taxAmount : null) : amounts ? (amounts[k] ?? 0) : null);
   return (
     <section aria-labelledby="where-title">
       <div className="section-head">
@@ -27,11 +47,20 @@ export function WhereToSave({ spots, months }: { spots: Spot[]; months: number |
               </svg>
             </span>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold">{i + 1}. {s.title}</span>
-                <span className="pill pill-neutral text-xs">{s.tag}</span>
-              </p>
-              <p className="mt-0.5 text-sm font-medium">{s.where}</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-semibold">{i + 1}. {s.title}</span>
+                  <span className="pill pill-neutral text-xs">{s.tag}</span>
+                </p>
+                {amountFor(s.key) !== null && (
+                  amountFor(s.key)! > 0 ? (
+                    <Money cents={amountFor(s.key)!} className="shrink-0 text-lg font-semibold" />
+                  ) : (
+                    <span className="shrink-0 text-sm text-muted">Later</span>
+                  )
+                )}
+              </div>
+              <p className="mt-0.5 text-sm font-medium">{s.key === "emergency" && emergencyPot ? `Your ${emergencyPot}` : s.where}</p>
               <p className="text-sm text-muted">{s.why}</p>
             </div>
           </li>

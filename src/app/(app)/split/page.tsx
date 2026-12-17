@@ -4,11 +4,11 @@ import { PageHeader } from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { todayJHB } from "@/lib/dates";
 import { centsToInput, formatZAR, parseRandToCents } from "@/lib/money";
-import { type SplitMode, TARGET_MONTHS, TAX_RATE, splitMoney } from "@/lib/split";
+import { NEXT_CYCLE_WITHIN, type SplitMode, TARGET_MONTHS, TAX_RATE, splitMoney } from "@/lib/split";
 import { getSplitContext } from "@/lib/split-data";
 import { WhereToSave } from "@/components/WhereToSave";
 import { getRecurring } from "@/lib/data";
-import { hasDebt, whereToSave } from "@/lib/where-to-save";
+import { hasDebt, splitSavings, whereToSave } from "@/lib/where-to-save";
 import { ApplySplitForm } from "./forms";
 
 export const metadata = { title: "Save & spend" };
@@ -37,6 +37,11 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
   const r = amount && amount > 0 ? splitMoney({ ...ctx.plan, amount, mode, setAsideTax }) : null;
   const p = ctx.plan;
   const months = r ? r.fundMonths.toFixed(1).replace(/\.0$/, "") : "";
+  const next = r && r.nextNeeds > 0 ? ctx.next : null;
+  const spendDays = p.daysLeft + (next ? p.nextDays : 0);
+  const spots = r ? whereToSave({ fundMonths: r.fundMonths, debt: hasDebt(recurring) }) : [];
+  const savingsSplit = r ? splitSavings(r.save, spots, { fund: p.emergencyFund, monthly: p.monthlyEssentials }) : {};
+  const emergencyPot = ctx.reserves.find((x) => x.spendable)?.name;
 
   return (
     <div className="space-y-6">
@@ -103,6 +108,9 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
               ) : (
                 <>Plan already fully funded</>
               )}
+              {next && (
+                <> + {next.name} <Money cents={r.nextNeeds} /></>
+              )}
             </SplitRow>
             <SplitRow swatch="bg-good" label="Save" cents={r.save} share={pct(r.save, amount)} testId="split-save">
               {r.stage === "short" ? (
@@ -118,7 +126,8 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
             <SplitRow swatch="bg-accent" label="Yours to spend" cents={r.personal} share={pct(r.personal, amount)} testId="split-personal">
               {r.personal > 0 ? (
                 <>
-                  <Money cents={r.personalPerDay} /> a day for {p.daysLeft} {p.daysLeft === 1 ? "day" : "days"}.
+                  <Money cents={r.personalPerDay} /> a day for {spendDays} {spendDays === 1 ? "day" : "days"}
+                  {next ? <>, to the end of {next.name}.</> : "."}
                   {mode === "have" && ctx.personalLeft > r.personal && (
                     <> Your envelopes hold <Money cents={ctx.personalLeft} />; spend only this.</>
                   )}
@@ -150,13 +159,13 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
       )}
 
       {r && r.save > 0 && (
-        <WhereToSave spots={whereToSave({ fundMonths: r.fundMonths, debt: hasDebt(recurring) })} months={r.fundMonths} />
+        <WhereToSave spots={spots} months={r.fundMonths} amounts={savingsSplit} taxAmount={r.tax} emergencyPot={emergencyPot} />
       )}
 
       <details className="card text-sm">
         <summary className="font-medium">How it works</summary>
         <ol className="mt-2 list-decimal space-y-2 pl-5">
-          <li><strong>Needs first.</strong> Bills and everyday envelopes are kept aside.</li>
+          <li><strong>Needs first.</strong> Bills and everyday envelopes are kept aside. In the last {NEXT_CYCLE_WITHIN} days of a cycle, the next one&apos;s too.</li>
           <li><strong>Then save.</strong> 40% of what&apos;s left (50/30/20 rule).</li>
           <li><strong>Emergency fund.</strong> Half is saved until you have one month of essentials. Aim for 6.</li>
           <li><strong>Tax.</strong> {TAX_RATE * 100}% covers the lowest bracket. Check with SARS.</li>

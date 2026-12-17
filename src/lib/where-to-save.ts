@@ -92,3 +92,33 @@ export function monthlyEssentials(items: RecurringItemRow[], today: ISODate): Ce
     .filter((i) => i.kind === "bill" || (i.kind === "envelope" && !isPersonalEnvelope(i.name)))
     .reduce((t, i) => t + (i.frequency === "every_n_months" ? Math.round(i.amount_cents / Math.max(1, i.interval_months ?? 1)) : i.amount_cents), 0);
 }
+
+/**
+ * How much of `save` goes to each place, in the order `whereToSave` ranks
+ * them. The emergency fund is filled up to TARGET_MONTHS of essentials first;
+ * what's over goes to debt, then the TFSA (up to the yearly limit), then the
+ * RA. With both debt and long-term saving listed, debt takes half. Tax money
+ * isn't paid from savings, so it gets no share here.
+ */
+export function splitSavings(
+  save: Cents,
+  spots: readonly Spot[],
+  { fund, monthly }: { fund: Cents; monthly: Cents },
+): Partial<Record<SpotKey, Cents>> {
+  const out: Partial<Record<SpotKey, Cents>> = {};
+  let left = Math.max(0, save);
+  const keys = spots.map((s) => s.key);
+  const give = (k: SpotKey, cents: Cents) => {
+    const c = Math.max(0, Math.min(left, cents));
+    if (c > 0) out[k] = (out[k] ?? 0) + c;
+    left -= c;
+  };
+  if (keys.includes("emergency")) give("emergency", monthly > 0 ? monthly * TARGET_MONTHS - fund : left);
+  const longTerm = keys.filter((k) => k === "tfsa" || k === "ra");
+  if (keys.includes("debt")) give("debt", longTerm.length > 0 ? Math.round(left / 2) : left);
+  if (keys.includes("tfsa")) give("tfsa", keys.includes("ra") ? SA.tfsaYear : left);
+  if (keys.includes("ra")) give("ra", left);
+  // Nowhere left to put it (e.g. the fund is full and nothing else is listed): keep it in the first place.
+  if (left > 0 && keys[0] && keys[0] !== "tax") give(keys[0], left);
+  return out;
+}

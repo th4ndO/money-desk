@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringItemRow } from "./types";
-import { hasDebt, monthlyEssentials, whereToSave } from "./where-to-save";
+import { hasDebt, monthlyEssentials, splitSavings, whereToSave } from "./where-to-save";
 
 const item = (o: Partial<RecurringItemRow>): RecurringItemRow => ({
   id: "x", name: "Thing", kind: "bill", amount_cents: 10_000, due_day: 1, frequency: "monthly", interval_months: null,
@@ -48,5 +48,31 @@ describe("monthlyEssentials", () => {
       item({ name: "Old gym", ends_on: "2026-01-31" }),
     ];
     expect(monthlyEssentials(items, "2026-12-17")).toBe(350_000 + 150_000 + 10_000);
+  });
+});
+
+describe("splitSavings", () => {
+  const monthly = 824500;
+  it("puts everything in the emergency fund while it's under target", () => {
+    const spots = whereToSave({ fundMonths: 0.8, debt: true });
+    expect(splitSavings(1003800, spots, { fund: 655628, monthly })).toEqual({ emergency: 1003800 });
+  });
+
+  it("tops the fund up to six months, then pays debt with the rest", () => {
+    const spots = whereToSave({ fundMonths: 5.9, debt: true });
+    const fund = monthly * 6 - 100000;
+    expect(splitSavings(500000, spots, { fund, monthly })).toEqual({ emergency: 100000, debt: 400000 });
+  });
+
+  it("once the fund is full, halves between debt and the TFSA, then the RA past the yearly limit", () => {
+    const spots = whereToSave({ fundMonths: 7, debt: true });
+    expect(splitSavings(1000000, spots, { fund: monthly * 7, monthly })).toEqual({ debt: 500000, tfsa: 500000 });
+    expect(splitSavings(12000000, spots, { fund: monthly * 7, monthly })).toEqual({ debt: 6000000, tfsa: 4600000, ra: 1400000 });
+  });
+
+  it("gives every rand a place", () => {
+    const spots = whereToSave({ fundMonths: 2, debt: false });
+    const out = splitSavings(123456, spots, { fund: monthly * 2, monthly });
+    expect(Object.values(out).reduce((a, b) => a + b, 0)).toBe(123456);
   });
 });

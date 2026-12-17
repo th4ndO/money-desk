@@ -18,7 +18,7 @@ const applySchema = z.object({
 
 /**
  * Record money that came in and give it the jobs the split suggests:
- * needs fund the cycle's plan, savings go to the chosen reserve, personal
+ * needs fund the cycle's plan (and the next one's near the end), savings go to the chosen reserve, personal
  * money to the Personal envelope. The split is worked out again here from
  * fresh figures, so a stale page can't allocate the wrong amounts. Anything
  * without a home (tax, or savings with no reserve picked) stays in Ready to
@@ -40,7 +40,9 @@ export async function applySplit(_prev: ActionResult | null, fd: FormData): Prom
 
   const taxPot = ctx.reserves.find((p) => /\btax\b/i.test(p.name));
   const rows: { cycle_id?: string; reserve_id?: string; cycle_item_id?: string; amount_cents: number }[] = [];
-  if (r.needs > 0) rows.push({ cycle_id: ctx.cycle.id, amount_cents: r.needs });
+  // Needs for the next cycle go to it if it's started; otherwise they wait in Ready to allocate.
+  if (r.needs - r.nextNeeds > 0) rows.push({ cycle_id: ctx.cycle.id, amount_cents: r.needs - r.nextNeeds });
+  if (r.nextNeeds > 0 && ctx.next?.id) rows.push({ cycle_id: ctx.next.id, amount_cents: r.nextNeeds });
   if (r.save > 0 && reserve) rows.push({ reserve_id: reserve, amount_cents: r.save });
   if (r.personal > 0 && ctx.personalEnvelope) rows.push({ cycle_item_id: ctx.personalEnvelope.id, amount_cents: r.personal });
   if (r.tax > 0 && taxPot) rows.push({ reserve_id: taxPot.id, amount_cents: r.tax });

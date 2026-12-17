@@ -36,16 +36,28 @@ export interface SplitInput {
   /** One month of essentials: bills plus everyday envelopes, savings items left out. */
   monthlyEssentials: Cents;
   daysLeft: number;
+  /**
+   * Essentials of the next cycle not yet funded, counted only when the cycle
+   * in use ends within NEXT_CYCLE_WITHIN days (otherwise 0). Without it, money
+   * in the bank a few days before the 23rd looks free to spend.
+   */
+  nextNeeds: Cents;
+  /** Days in that next cycle (0 when nextNeeds isn't counted). */
+  nextDays: number;
   /** Set money aside for tax (freelance income only). */
   setAsideTax: boolean;
 }
 
 export const TAX_RATE = 0.18;
 export const TARGET_MONTHS = 6;
+/** Within this many days of a cycle's end, the next cycle's essentials count as needs. */
+export const NEXT_CYCLE_WITHIN = 7;
 
 export interface SplitResult {
   tax: Cents;
   needs: Cents;
+  /** The part of needs that is for the next cycle. */
+  nextNeeds: Cents;
   /** Needs the amount couldn't cover. */
   shortfall: Cents;
   save: Cents;
@@ -62,8 +74,10 @@ export function splitMoney(i: SplitInput): SplitResult {
   const afterTax = i.amount - tax;
   // Received money funds what the plan is still missing; money already in the
   // bank has to cover what's still to be paid or spent this cycle.
-  const needed = i.mode === "received" ? i.planGap : i.billsDue + i.essentialsLeft;
-  const needs = Math.min(afterTax, Math.max(0, needed));
+  const thisCycle = Math.max(0, i.mode === "received" ? i.planGap : i.billsDue + i.essentialsLeft);
+  const needed = thisCycle + Math.max(0, i.nextNeeds);
+  const needs = Math.min(afterTax, needed);
+  const nextNeeds = Math.max(0, needs - thisCycle);
   const shortfall = Math.max(0, needed - afterTax);
   const free = afterTax - needs;
 
@@ -72,13 +86,15 @@ export function splitMoney(i: SplitInput): SplitResult {
   const saveShare = stage === "starter" ? 0.5 : 0.4;
   const save = Math.round(free * saveShare);
   const personal = free - save;
+  const spendDays = i.daysLeft + (i.nextNeeds > 0 ? i.nextDays : 0);
   return {
     tax,
     needs,
+    nextNeeds,
     shortfall,
     save,
     personal,
-    personalPerDay: i.daysLeft > 0 ? Math.floor(personal / i.daysLeft) : personal,
+    personalPerDay: spendDays > 0 ? Math.floor(personal / spendDays) : personal,
     saveShare,
     fundMonths,
     stage,

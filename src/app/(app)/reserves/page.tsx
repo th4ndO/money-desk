@@ -73,7 +73,7 @@ export default async function ReservesPage() {
           </ul>
         )}
       </section>
-      <WhereToSave spots={spots} months={months} />
+      <WhereToSave spots={spots} months={months} emergencyPot={reserves.find((r) => r.spendable)?.name} />
       <section className="card" aria-labelledby="add-reserve">
         <h2 id="add-reserve" className="mb-4 font-semibold">Add a pot</h2>
         <ReserveForm />

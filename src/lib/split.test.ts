@@ -10,6 +10,8 @@ const base: SplitInput = {
   emergencyFund: 763700,
   monthlyEssentials: 824500,
   daysLeft: 10,
+  nextNeeds: 0,
+  nextDays: 0,
   setAsideTax: false,
 };
 
@@ -46,6 +48,23 @@ describe("splitMoney", () => {
 
   it("ignores the tax box for money already in the bank", () => {
     expect(splitMoney({ ...base, setAsideTax: true }).tax).toBe(0);
+  });
+});
+
+describe("splitMoney near the end of a cycle", () => {
+  it("keeps the next cycle's essentials and spreads spending over both cycles", () => {
+    // 5 days left, R679 still due, January needs R8 245: R29 000 in the bank.
+    const r = splitMoney({ ...base, amount: 2900000, billsDue: 67900, essentialsLeft: 0, emergencyFund: 655628, daysLeft: 5, nextNeeds: 824500, nextDays: 31 });
+    expect(r.needs).toBe(892400);
+    expect(r.nextNeeds).toBe(824500);
+    expect(r.stage).toBe("starter");
+    expect(r.save).toBe(1003800);
+    expect(r.personalPerDay).toBe(Math.floor(1003800 / 36));
+  });
+
+  it("puts this cycle first when money is short", () => {
+    const r = splitMoney({ ...base, amount: 300000, billsDue: 100000, essentialsLeft: 0, nextNeeds: 824500, nextDays: 31 });
+    expect(r).toMatchObject({ needs: 300000, nextNeeds: 200000, shortfall: 624500, stage: "short" });
   });
 });
 
