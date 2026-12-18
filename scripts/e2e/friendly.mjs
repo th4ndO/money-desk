@@ -55,7 +55,7 @@ check("undo confirms", await toast("Undone"));
 check("the entry is gone", sql("select count(*) from transactions") === "0");
 
 // 4. The owner's real data: several things need attention at once.
-sql("truncate public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.settings, public.wishlist");
+sql("truncate public.day_plans, public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.settings, public.wishlist");
 await p.goto(BASE + "/settings"); await settle();
 await p.getByRole("button", { name: "Load my starting data" }).click();
 check("starting data loads", await toast("Loaded your starting data"));
@@ -78,14 +78,14 @@ await p.goto(BASE + "/"); await settle();
 await p.getByRole("link", { name: "How Money Desk works" }).click();
 await p.waitForURL(/\/guide/); await settle();
 const guide = await p.textContent("main");
-check("guide opens from Today", guide.includes("The idea in one minute") && guide.includes("Questions"));
-await p.getByRole("link", { name: "Once a week: check against your bank" }).click();
-check("guide contents jump to a section", await p.evaluate(() => location.hash === "#weekly"));
+check("guide opens from Today as a walk-through", guide.includes("Step 1 of 7") && guide.includes("Questions"));
+await p.getByRole("button", { name: "Next" }).click();
+check("guide steps forward", (await p.textContent("main")).includes("Give every rand a job"));
 await shot("guide");
 const nav = await p.locator("nav[aria-label=Main]").textContent();
-check("bottom bar has History, not Recurring", nav.includes("History") && !nav.includes("Recurring"));
+check("bottom bar has Plan and Insights, not Recurring", nav.includes("Plan") && nav.includes("Insights") && !nav.includes("Recurring"));
 await p.goto(BASE + "/more"); await settle();
-check("More lists the guide and Recurring", (await seen("Guide")) && (await seen("Recurring")));
+check("More lists the guide, Recurring, History and Income", (await seen("Guide")) && (await seen("Recurring")) && (await seen("History")) && (await seen("Income")));
 
 // 6. Light/dark switch: flips, remembers, and Settings can go back to the phone's setting.
 await p.goto(BASE + "/"); await settle();

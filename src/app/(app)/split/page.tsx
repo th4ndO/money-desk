@@ -49,7 +49,7 @@ export default async function SplitPage({ searchParams }: PageProps<"/split">) {
     <div className="space-y-6">
       <PageHeader title="Save & spend" />
 
-      <form method="get" className="card space-y-4" aria-label="Amount to split">
+      <form method="get" className="card space-y-4" aria-label="Amount to split" data-tour="split-form">
         <fieldset className="grid grid-cols-2 gap-2">
           <legend className="label mb-1.5">This money is…</legend>
           <label className="choice">

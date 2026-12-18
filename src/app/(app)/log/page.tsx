@@ -30,7 +30,8 @@ export default async function LogPage() {
   }
 
   const s = summariseCycle(bundle.cycle, bundle.items, bundle.transactions, today);
-  const envelopes = s.envelopes.map((e) => ({ id: e.id, name: e.name }));
+  const itemCategory = new Map(bundle.items.map((i) => [i.id, i.category]));
+  const envelopes = s.envelopes.map((e) => ({ id: e.id, name: e.name, category: itemCategory.get(e.id) ?? null }));
   const uses = new Map<string, number>();
   for (const t of bundle.transactions) if (t.cycle_item_id) uses.set(t.cycle_item_id, (uses.get(t.cycle_item_id) ?? 0) + 1);
   const quick = [...envelopes].sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0)).slice(0, 4);
@@ -46,7 +47,7 @@ export default async function LogPage() {
         </p>
       </header>
 
-      <section id="log" className="card" aria-label="New entry">
+      <section id="log" className="card" aria-label="New entry" data-tour="log-form">
         <LogSpendForm cycleId={cycle.id} envelopes={envelopes} quick={quick} loans={extras.loanOptions} autoFocus />
       </section>
 

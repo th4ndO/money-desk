@@ -81,6 +81,8 @@ export const backupSchema = z
         kind: z.enum(["spend", "lend", "refund"]).default("spend"),
         counterparty: optionalText(100),
         repays_id: uuid.nullable().default(null),
+        // Added with categories; null means worked out from the note.
+        category: z.string().min(1).max(40).nullable().default(null),
       }),
     ),
     income: z.array(
@@ -128,6 +130,23 @@ export const backupSchema = z
         }),
       )
       .default([]),
+    // Added with day plans; older backups have none.
+    day_plans: z
+      .array(
+        z.object({
+          id: uuid,
+          cycle_id: uuid,
+          cycle_item_id: uuid.nullable().default(null),
+          date,
+          title: text(100),
+          amount_cents: positiveCents,
+          category: z.string().min(1).max(40).nullable().default(null),
+          transaction_id: uuid.nullable().default(null),
+          skipped: z.boolean().default(false),
+          sort_order: z.number().int().default(0),
+        }),
+      )
+      .default([]),
   })
   .superRefine((b, ctx) => {
     const cycleIds = new Set(b.cycles.map((c) => c.id));
@@ -156,6 +175,14 @@ export const backupSchema = z
       if (t.cycle_item_id && itemCycle.get(t.cycle_item_id) !== t.cycle_id)
         ctx.addIssue({ code: "custom", path: ["transactions", n], message: "points at an envelope in a different cycle" });
     });
+    const txIds = new Set(b.transactions.map((t) => t.id));
+    b.day_plans.forEach((d, n) => {
+      if (!cycleIds.has(d.cycle_id)) ctx.addIssue({ code: "custom", path: ["day_plans", n], message: "points at a missing cycle" });
+      if (d.cycle_item_id && itemCycle.get(d.cycle_item_id) !== d.cycle_id)
+        ctx.addIssue({ code: "custom", path: ["day_plans", n], message: "points at an envelope in a different cycle" });
+      if (d.transaction_id && (!txIds.has(d.transaction_id) || d.skipped))
+        ctx.addIssue({ code: "custom", path: ["day_plans", n], message: "points at a missing entry" });
+    });
   });
 
 export type Backup = z.infer<typeof backupSchema>;
@@ -170,6 +197,7 @@ export const BACKUP_TABLES = [
   "todos",
   "allocations",
   "wishlist",
+  "day_plans",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 

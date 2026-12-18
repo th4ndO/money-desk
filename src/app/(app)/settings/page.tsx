@@ -21,6 +21,7 @@ const CSV_LABELS: Record<string, string> = {
   todos: "To-dos",
   allocations: "Allocations",
   wishlist: "Wish list",
+  day_plans: "Day plans",
 };
 
 export default async function SettingsPage() {

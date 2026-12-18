@@ -44,6 +44,7 @@ const LABELS: Record<string, string> = {
   todos: "to-dos",
   allocations: "allocations",
   wishlist: "wish list items",
+  day_plans: "planned spends",
 };
 
 export function ImportForm() {

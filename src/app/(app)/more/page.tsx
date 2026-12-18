@@ -6,6 +6,8 @@ export const metadata = { title: "More" };
 
 // Each link gets its own colour so the list is quick to scan.
 const LINKS = [
+  { href: "/history", label: "History", color: "#0e7490", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2" },
+  { href: "/income", label: "Income", color: "#16a34a", icon: "M12 3.5v10m0 0-3.5-3.5M12 13.5l3.5-3.5M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" },
   { href: "/cycles", label: "Cycles", color: "#047857", icon: "M4 6.5h16M4 6.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6.5M4 6.5 5.5 4h13L20 6.5M8 11h3m-3 4h6" },
   { href: "/allocate", label: "Allocate", color: "#0d9488", icon: "M12 4v16M4 12h16M7 7l10 10M17 7 7 17" },
   { href: "/split", label: "Save & spend", color: "#16a34a", icon: "M12 3v18M17 6.5c-.8-1.4-2.6-2.5-5-2.5-3 0-5 1.5-5 3.7 0 5 10 2.6 10 7.6 0 2.2-2 3.7-5 3.7-2.6 0-4.5-1.2-5.2-2.8" },

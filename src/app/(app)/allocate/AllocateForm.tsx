@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { SubmitButton } from "@/components/SubmitButton";
-import { formatZAR, parseRandToCents } from "@/lib/money";
+import { centsToInput, formatZAR, parseRandToCents } from "@/lib/money";
 import { allocateMoney } from "./actions";
 
 export interface Target {
@@ -11,6 +11,8 @@ export interface Target {
   name: string;
   /** What it has now, e.g. "R1 000 allocated · R750 left". */
   detail: string;
+  /** Offer a one-tap button that fills in this amount (e.g. a cycle's unfunded plan). */
+  fill?: number;
 }
 
 export interface TargetGroup {
@@ -38,6 +40,15 @@ export function AllocateForm({ ready, groups, today }: { ready: number; groups: 
                 <div className="min-w-0 flex-1">
                   <label htmlFor={t.key} className="block truncate font-medium">{t.name}</label>
                   <p className="text-sm text-muted">{t.detail}</p>
+                  {t.fill !== undefined && t.fill > 0 && (values[t.key] ?? "") === "" && (
+                    <button
+                      type="button"
+                      className="link mt-1 text-sm font-semibold"
+                      onClick={() => setValues((v) => ({ ...v, [t.key]: centsToInput(t.fill!) }))}
+                    >
+                      Fill {formatZAR(t.fill)}
+                    </button>
+                  )}
                 </div>
                 <div className="flex w-32 items-center gap-1">
                   <span aria-hidden="true" className="text-muted">+R</span>

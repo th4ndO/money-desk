@@ -1,6 +1,7 @@
 import type { Cents } from "./money";
 import { formatZAR } from "./money";
 import type { ISODate } from "./dates";
+import { categoryForEntry, categoryForItem } from "./categories";
 
 export type HistoryType = "income" | "allocation" | "spend" | "lend" | "refund" | "bill";
 
@@ -20,6 +21,8 @@ export interface HistoryEntry {
   undo: "allocation" | "transaction" | "income" | null;
   cycleId: string | null;
   itemId: string | null;
+  /** Where the money went (spending and bills only). */
+  category?: string;
 }
 
 export interface HistorySources {
@@ -44,10 +47,11 @@ export interface HistorySources {
     repays_id?: string | null;
     cycle_id: string;
     cycle_item_id: string | null;
+    category?: string | null;
     created_at?: string;
   }[];
-  paidBills: { id: string; name: string; paid_on: ISODate | null; actual_cents: Cents | null; planned_cents: Cents; cycle_id: string }[];
-  itemNames: Map<string, { name: string; cycleId: string }>;
+  paidBills: { id: string; name: string; category?: string | null; paid_on: ISODate | null; actual_cents: Cents | null; planned_cents: Cents; cycle_id: string }[];
+  itemNames: Map<string, { name: string; cycleId: string; category?: string | null }>;
   reserveNames: Map<string, string>;
   cycleNames: Map<string, string>;
 }
@@ -84,7 +88,8 @@ export function buildHistory(src: HistorySources): HistoryEntry[] {
 
   for (const t of src.transactions) {
     const kind = (t.kind ?? "spend") as "spend" | "lend" | "refund";
-    const envelope = t.cycle_item_id ? src.itemNames.get(t.cycle_item_id)?.name ?? "Envelope" : "Unplanned";
+    const item = t.cycle_item_id ? src.itemNames.get(t.cycle_item_id) : undefined;
+    const envelope = t.cycle_item_id ? item?.name ?? "Envelope" : "Unplanned";
     const title =
       kind === "lend"
         ? `Lent to ${t.counterparty ?? "someone"}`
@@ -99,6 +104,7 @@ export function buildHistory(src: HistorySources): HistoryEntry[] {
       title, detail: join(where, cycleName(t.cycle_id), kind === "spend" ? null : t.note),
       amount: t.amount_cents, direction: kind === "refund" ? 1 : -1, undo: "transaction",
       cycleId: t.cycle_id, itemId: t.cycle_item_id,
+      category: kind === "spend" ? categoryForEntry(t, item ? { name: item.name, category: item.category ?? null } : null) : undefined,
     });
   }
 
@@ -109,6 +115,7 @@ export function buildHistory(src: HistorySources): HistoryEntry[] {
       title: `${b.name} paid`, detail: join("Bill", cycleName(b.cycle_id)),
       amount: b.actual_cents ?? b.planned_cents, direction: -1, undo: null,
       cycleId: b.cycle_id, itemId: b.id,
+      category: categoryForItem(b.name, b.category ?? null),
     });
   }
 

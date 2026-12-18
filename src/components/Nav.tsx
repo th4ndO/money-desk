@@ -12,19 +12,19 @@ const svg = (children: React.ReactNode) => (
 );
 
 const Home: Icon = () => svg(<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" />);
-const Clock: Icon = () => svg(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>);
-const Inbox: Icon = () => svg(<><path d="M12 3.5v10m0 0-3.5-3.5M12 13.5l3.5-3.5" /><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" /></>);
+const Calendar: Icon = () => svg(<><rect x="4" y="5" width="16" height="15.5" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></>);
+const Chart: Icon = () => svg(<><path d="M4 20h16" /><path d="M7 16v-5M12 16V7M17 16v-8" /></>);
 const Dots: Icon = () => svg(<><circle cx="5.5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18.5" cy="12" r="1.2" /></>);
 
 const LINKS: { href: string; label: string; icon?: Icon }[] = [
   { href: "/", label: "Today", icon: Home },
-  { href: "/history", label: "History", icon: Clock },
+  { href: "/plan", label: "Plan", icon: Calendar },
   { href: "/log", label: "Log" },
-  { href: "/income", label: "Income", icon: Inbox },
+  { href: "/insights", label: "Insights", icon: Chart },
   { href: "/more", label: "More", icon: Dots },
 ];
 
-const MORE = ["/more", "/cycles", "/recurring", "/reserves", "/todos", "/settings", "/wishlist", "/guide", "/split", "/allocate"];
+const MORE = ["/more", "/history", "/income", "/bank", "/cycles", "/recurring", "/reserves", "/todos", "/settings", "/wishlist", "/guide", "/split", "/allocate"];
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

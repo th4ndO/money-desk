@@ -125,6 +125,8 @@ check("January runs 23 Dec 2026 – 22 Jan 2027", main.includes("23 Dec 2026") &
 check("gym is in January (30 Dec debit, ends 31 Dec)", main.includes("Gym"));
 check("rent (inactive) is not in January", !main.includes("Rent"));
 check("January plans R9 745", main.includes("R9 745"));
+// Nothing was ready to allocate, so none of it is funded yet (no money is assumed).
+check("January's plan starts unfunded", main.includes("R9\u00a0745 of the plan isn't funded"));
 await noSideScroll("cycle detail");
 await shot("04-january");
 
@@ -218,7 +220,7 @@ await page.locator("#oneoff-amount").fill("500");
 await page.getByRole("button", { name: "Add to this cycle" }).click();
 check("adding the envelope confirms", await toast("Added Profound Productions"));
 await page.getByText("of the plan isn't funded").waitFor({ timeout: 8000 });
-check("cycle says R500 isn't funded", (await page.textContent("main")).includes("R500 of the plan isn't funded"));
+check("cycle says R10 245 isn't funded (plan R9 745 + R500)", (await page.textContent("main")).includes("R10\u00a0245 of the plan isn't funded"));
 await page.getByRole("link", { name: "Fund it" }).click();
 await settled();
 await page.getByRole("textbox", { name: "January 2027 plan" }).fill("500");
@@ -226,8 +228,7 @@ await page.getByRole("button", { name: /^Allocate R500/ }).click();
 check("funding the plan confirms", await toast("Allocated R500"));
 await go(janUrl.replace(BASE, ""));
 main = await page.textContent("main");
-check("funded: no more 'isn't funded' prompt", !main.includes("isn't funded"));
-check("pocket is now R10 245", main.includes("R10\u00a0245"));
+check("funded R500: R9 745 still to fund", main.includes("R9\u00a0745 of the plan isn't funded"));
 const pp = page.locator("li", { has: page.locator("summary", { hasText: "Profound Productions" }) });
 check("Profound Productions stays at R500 allocated", (await pp.textContent()).includes("of R500") && !(await pp.textContent()).includes("added"));
 

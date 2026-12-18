@@ -24,6 +24,7 @@ import { getBankCheck } from "@/lib/bank-check-data";
 import { ensureCurrentCycle } from "@/lib/cycle-start";
 import { asRecurringItems, getCycleBundle, getNextOpenCycle, getPreviousCycle, getReadyToAllocate, getRecurring, getSettings, leftoverSource } from "@/lib/data";
 import type { CycleRow } from "@/lib/types";
+import { type DayPlanRow, earmarks, isOpen } from "@/lib/day-plan";
 import { formatDate, formatShortDate, todayJHB } from "@/lib/dates";
 import { healthTone, summariseCycle } from "@/lib/summary";
 
@@ -33,7 +34,9 @@ export default async function Dashboard() {
   const { supabase } = await requireUser();
   const today = todayJHB();
   // Starts the cycle by itself when its first day comes.
-  const [covering, ready] = await Promise.all([ensureCurrentCycle(supabase, today), getReadyToAllocate(supabase)]);
+  // In turn, not together: starting a cycle can take its plan from Ready to allocate.
+  const covering = await ensureCurrentCycle(supabase, today);
+  const ready = await getReadyToAllocate(supabase);
 
   if (!covering) return <NoCycle today={today} />;
 
@@ -42,18 +45,24 @@ export default async function Dashboard() {
   const ahead = covering.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : null;
   const current = ahead ?? covering;
 
-  const [bundle, extras, previous, bank, lastEntryOn] = await Promise.all([
+  const [bundle, extras, previous, bank, lastEntryOn, plansRes] = await Promise.all([
     getCycleBundle(supabase, current.id),
     getCycleExtras(supabase, current.id),
     getPreviousCycle(supabase, current.start_date),
     getBankCheck(supabase, current, today),
     lastEntryDay(supabase),
+    supabase.from("day_plans").select("date, amount_cents, cycle_item_id, transaction_id, skipped").eq("cycle_id", current.id),
   ]);
   const leftover = previous ? await previousLeftover(supabase, previous, today) : null;
   if (!bundle) return <NoCycle today={today} />;
   const { cycle, items, transactions } = bundle;
   const s = summariseCycle(cycle, items, transactions, today);
   const closed = cycle.closed_at !== null;
+  const plans = (plansRes.data ?? []) as Pick<DayPlanRow, "date" | "amount_cents" | "cycle_item_id" | "transaction_id" | "skipped">[];
+  const held = earmarks(plans as DayPlanRow[], today);
+  const todayPlans = plans.filter((p) => p.date === today && !p.skipped);
+  const todayOpen = todayPlans.filter(isOpen);
+  const stalePlans = plans.filter((p) => p.date < today && isOpen(p)).length;
   const spentPct = s.pocket > 0 ? Math.min(100, Math.max(0, Math.round((s.spent / s.pocket) * 100))) : 0;
   const attention = closed
     ? []
@@ -98,7 +107,7 @@ export default async function Dashboard() {
         </p>
       )}
 
-      <section className="hero" aria-labelledby="left-label">
+      <section className="hero" aria-labelledby="left-label" data-tour="today-hero">
         <div className="relative z-10 flex items-center justify-between gap-2">
           <p id="left-label" className="text-sm font-medium text-white/85">Left in pocket</p>
           {!closed && !ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
@@ -151,9 +160,9 @@ export default async function Dashboard() {
           <span className="quick-icon"><Icon d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z" /></span>
           Bank check
         </a>
-        <Link href={`/cycles/${cycle.id}`}>
-          <span className="quick-icon"><Icon d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></span>
-          Full plan
+        <Link href="/income">
+          <span className="quick-icon"><Icon d="M12 3.5v10m0 0-3.5-3.5M12 13.5l3.5-3.5M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" /></span>
+          Income
         </Link>
       </nav>
 
@@ -164,6 +173,34 @@ export default async function Dashboard() {
       )}
 
       <AttentionList items={attention} cycleId={cycle.id} />
+
+      {!closed && (todayPlans.length > 0 || stalePlans > 0) && (
+        <Link href="/plan" className="card flex items-center gap-3" data-tour="today-plan">
+          <span aria-hidden className="icon-tile tone-info h-10 w-10">
+            <Icon d="M8 3v3M16 3v3M4 8h16M5 5h14v15H5zM9 14l2 2 4-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">
+              {todayOpen.length > 0
+                ? `${todayOpen.length} planned today`
+                : todayPlans.length > 0
+                  ? "Today's plan is done"
+                  : "Plans to tick off"}
+            </span>
+            <span className="block text-sm text-muted">
+              {todayOpen.length > 0 && (
+                <>
+                  <Money cents={todayOpen.reduce((t, p) => t + p.amount_cents, 0)} /> to go
+                  {todayPlans.length > todayOpen.length && ` · ${todayPlans.length - todayOpen.length} done`}
+                </>
+              )}
+              {todayOpen.length === 0 && todayPlans.length > 0 && `${todayPlans.length} ticked off`}
+              {stalePlans > 0 && `${todayPlans.length > 0 ? " · " : ""}${stalePlans} from earlier`}
+            </span>
+          </span>
+          <span className="btn btn-secondary btn-sm">Open</span>
+        </Link>
+      )}
 
       {!closed && s.planned > s.pocket && (
         <Link href={`/allocate?cycle=${cycle.id}`} className="notice block text-sm">
@@ -218,7 +255,7 @@ export default async function Dashboard() {
         <div className="section-head">
           <h2 id="env-title" className="section-title">Envelopes</h2>
         </div>
-        <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} />
+        <EnvelopeBars envelopes={s.envelopes} cycleId={cycle.id} readOnly={closed} histories={extras.histories} loans={extras.loanOptions} held={held} />
         {s.unplannedSpent > 0 && (
           <p className="mt-3 text-sm text-muted">
             Plus <Money cents={s.unplannedSpent} /> unplanned

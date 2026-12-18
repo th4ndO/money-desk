@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { CategorySelect } from "@/components/CategorySelect";
 import { SubmitButton } from "@/components/SubmitButton";
 import { centsToInput } from "@/lib/money";
 import type { CycleItemRow, TransactionRow } from "@/lib/types";
@@ -60,11 +62,15 @@ export function TransactionEditor({
   maxDate,
 }: {
   tx: TransactionRow;
-  envelopes: { id: string; name: string }[];
+  envelopes: { id: string; name: string; category?: string | null }[];
   minDate: string;
   maxDate: string;
 }) {
   const p = `tx-${tx.id}`;
+  const [note, setNote] = useState(tx.note ?? "");
+  const [envelope, setEnvelope] = useState(tx.cycle_item_id ?? "");
+  const [category, setCategory] = useState(tx.category ?? "");
+  const chosen = envelopes.find((e) => e.id === envelope);
   return (
     <div className="space-y-3 pb-3">
       <ActionForm action={updateTransaction} className="grid grid-cols-2 gap-3">
@@ -76,7 +82,7 @@ export function TransactionEditor({
         </div>
         <div className="space-y-1.5">
           <label htmlFor={`${p}-env`} className="label">Envelope</label>
-          <select id={`${p}-env`} name="cycle_item_id" defaultValue={tx.cycle_item_id ?? ""} className="input select">
+          <select id={`${p}-env`} name="cycle_item_id" value={envelope} onChange={(e) => setEnvelope(e.target.value)} className="input select">
             {envelopes.map((e) => (
               <option key={e.id} value={e.id}>{e.name}</option>
             ))}
@@ -89,8 +95,18 @@ export function TransactionEditor({
         </div>
         <div className="space-y-1.5">
           <label htmlFor={`${p}-note`} className="label">Note</label>
-          <input id={`${p}-note`} name="note" defaultValue={tx.note ?? ""} maxLength={200} className="input" />
+          <input id={`${p}-note`} name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className="input" />
         </div>
+        {(tx.kind ?? "spend") === "spend" && (
+          <CategorySelect
+            id={`${p}-category`}
+            className="col-span-2"
+            value={category}
+            onChange={setCategory}
+            note={note}
+            envelope={chosen ? { name: chosen.name, category: chosen.category ?? null } : null}
+          />
+        )}
         <SubmitButton className="btn btn-primary btn-sm col-span-2" pending="Saving…">Save</SubmitButton>
       </ActionForm>
       <ActionForm action={deleteTransaction} confirm="Delete this spend?">

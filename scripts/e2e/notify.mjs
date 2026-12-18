@@ -56,7 +56,7 @@ const ENDPOINT = "https://localhost:9443/push/phone";
 // December 2026 on Sunday 20 Dec: Rent due today, Water overdue since 18 Dec,
 // last entry 15 Dec, bank checked 12 Dec.
 psql(`
-truncate public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist, public.push_subscriptions;
+truncate public.day_plans, public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist, public.push_subscriptions;
 insert into public.cycles (id, user_id, name, start_date, end_date, pocket_cents)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '${sub}', 'December 2026', '2026-11-23', '2026-12-22', 500000);
 insert into public.cycle_items (user_id, cycle_id, name, kind, planned_cents, due_date, sort_order) values

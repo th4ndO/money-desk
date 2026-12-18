@@ -1,10 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { type ActionResult, NETWORK_FAIL, fail, ok, parseForm, zId } from "@/lib/actions";
+import { type ActionResult, NETWORK_FAIL, fail, ok, parseForm, zDate, zId } from "@/lib/actions";
 import { parseAllocationForm } from "@/lib/allocation";
 import { requireUser } from "@/lib/auth";
+import { createCycleStarting } from "@/lib/cycle-start";
 import { getReadyToAllocate } from "@/lib/data";
 import { isISODate, todayJHB } from "@/lib/dates";
 import { formatZAR } from "@/lib/money";
@@ -41,4 +43,18 @@ export async function undoAllocation(_prev: ActionResult | null, fd: FormData): 
   if (error) return fail(friendly(error.code));
   refresh();
   return ok("Undone. The money is back in Ready to allocate.");
+}
+
+/**
+ * Set up the next cycle early from Recurring, so money can be put into it
+ * before it starts. Nothing is taken from Ready to allocate: you choose how
+ * much goes in on the next screen.
+ */
+export async function setUpNextCycle(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const parsed = parseForm(z.object({ start_date: zDate }), fd);
+  if (!parsed.ok) return parsed.result;
+  const { supabase } = await requireUser();
+  const result = await createCycleStarting(supabase, parsed.data.start_date, { fund: false });
+  if (!result.ok) return fail(result.reason === "covered" ? "That cycle is already set up. Refresh the page." : NETWORK_FAIL);
+  redirect(`/allocate?cycle=${result.cycleId}`);
 }

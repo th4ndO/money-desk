@@ -1,21 +1,24 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type CycleBounds, generateCycleItems, newCycleBounds, plannedTotal, proposeCycleForToday } from "./cycles";
-import { asRecurringItems, getCycleCovering, getRecurring, getSettings } from "./data";
+import { asRecurringItems, getCycleCovering, getReadyToAllocate, getRecurring, getSettings } from "./data";
 import type { ISODate } from "./dates";
 import type { CycleRow } from "./types";
 
 type DB = SupabaseClient;
 
 export type CreateResult =
-  | { ok: true; cycleId: string; bounds: CycleBounds }
+  | { ok: true; cycleId: string; bounds: CycleBounds; planned: number; funded: number }
   | { ok: false; reason: "covered" | "failed" };
 
 /**
  * Create the cycle that starts on `start` from the recurring items, in one
- * transaction. The pocket starts at the planned total.
+ * transaction, with an empty pocket. With `fund`, its plan is then paid for
+ * from Ready to allocate, as far as that goes; what's still missing shows as
+ * "not funded". The pocket used to start at the planned total, which
+ * assumed money nobody had recorded and counted it twice against the bank.
  */
-export async function createCycleStarting(supabase: DB, start: ISODate): Promise<CreateResult> {
+export async function createCycleStarting(supabase: DB, start: ISODate, { fund = true }: { fund?: boolean } = {}): Promise<CreateResult> {
   const [settings, recurring, existing] = await Promise.all([
     getSettings(supabase),
     getRecurring(supabase),
@@ -30,11 +33,29 @@ export async function createCycleStarting(supabase: DB, start: ISODate): Promise
     p_name: bounds.name,
     p_start: bounds.start_date,
     p_end: bounds.end_date,
-    p_pocket: plannedTotal(items),
+    p_pocket: 0,
     p_items: items,
   });
   if (error) return { ok: false, reason: error.code === "23505" || error.code === "23P01" ? "covered" : "failed" };
-  return { ok: true, cycleId: data as string, bounds };
+  const cycleId = data as string;
+  const planned = plannedTotal(items);
+  const funded = fund ? await fundFromReady(supabase, cycleId, planned, bounds.start_date, bounds.name) : 0;
+  return { ok: true, cycleId, bounds, planned, funded };
+}
+
+/** Move up to `planned` from Ready to allocate into a new cycle's pocket. Returns what was moved. */
+async function fundFromReady(supabase: DB, cycleId: string, planned: number, date: ISODate, name: string): Promise<number> {
+  if (planned <= 0) return 0;
+  const ready = await getReadyToAllocate(supabase);
+  const amount = Math.min(planned, Math.max(0, ready));
+  if (amount <= 0) return 0;
+  const { error } = await supabase.rpc("allocate", {
+    p_date: date,
+    p_note: `Plan for ${name}`,
+    p_rows: [{ cycle_id: cycleId, amount_cents: amount }],
+  });
+  // The cycle exists either way; if this failed its plan just shows as not funded.
+  return error ? 0 : amount;
 }
 
 /**

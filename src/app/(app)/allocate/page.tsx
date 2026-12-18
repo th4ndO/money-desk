@@ -3,7 +3,9 @@ import { Money } from "@/components/Money";
 import { PageHeader } from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { HistoryList } from "@/components/HistoryList";
-import { getCycleBundle, getCycles, getHistorySources, getReadyToAllocate } from "@/lib/data";
+import { asRecurringItems, getCycleBundle, getCycles, getHistorySources, getReadyToAllocate, getRecurring, getSettings } from "@/lib/data";
+import { generateCycleItems, plannedTotal, proposeNextCycle } from "@/lib/cycles";
+import { SetUpNextCycle } from "./SetUpNextCycle";
 import { HISTORY_FILTERS, buildHistory } from "@/lib/history";
 import { formatShortDate, todayJHB } from "@/lib/dates";
 import { formatZAR } from "@/lib/money";
@@ -18,11 +20,13 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
   const today = todayJHB();
   const { cycle: wanted } = await searchParams;
 
-  const [ready, cycles, reservesRes, sources] = await Promise.all([
+  const [ready, cycles, reservesRes, sources, settings, recurring] = await Promise.all([
     getReadyToAllocate(supabase),
     getCycles(supabase),
     supabase.from("reserves").select("id, name, balance_cents, spendable, notes, sort_order").order("sort_order"),
     getHistorySources(supabase),
+    getSettings(supabase),
+    getRecurring(supabase),
   ]);
   const allocated = buildHistory(sources).filter(HISTORY_FILTERS.allocations);
   const allocatedTotal = allocated.reduce((t, e) => t + e.amount, 0);
@@ -39,7 +43,16 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
     .filter((c) => cycleStatus(c, today) !== "closed")
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
   const current = open.find((c) => cycleStatus(c, today) === "active");
-  const selected = open.find((c) => c.id === wanted) ?? current ?? open.find((c) => c.start_date > today) ?? open.at(-1);
+  // The next cycle can be set up early when nothing after today exists yet.
+  const proposal = proposeNextCycle(today, settings.cycle_start_day, cycles);
+  const upcoming =
+    proposal && proposal.start_date > today && !cycles.some((c) => c.start_date > today) && recurring.some((r) => r.active)
+      ? { ...proposal, planned: plannedTotal(generateCycleItems(asRecurringItems(recurring), proposal.start_date, proposal.end_date)) }
+      : null;
+  const settingUp = wanted === "next" && upcoming !== null;
+  const selected = settingUp
+    ? undefined
+    : (open.find((c) => c.id === wanted) ?? current ?? open.find((c) => c.start_date > today) ?? open.at(-1));
   const bundle = selected ? await getCycleBundle(supabase, selected.id) : null;
 
   const groups: TargetGroup[] = [];
@@ -59,7 +72,8 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
           {
             key: `fund:${bundle.cycle.id}`,
             name: `${bundle.cycle.name} plan`,
-            detail: `${formatZAR(gap)} planned but not funded yet. Raises the pocket only.`,
+            detail: `${formatZAR(gap)} planned but not funded yet`,
+            fill: Math.min(gap, Math.max(0, ready)),
           },
         ],
       });
@@ -102,22 +116,31 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
         </p>
       </section>
 
-      {open.length > 1 && (
-        <nav aria-label="Choose a cycle" className="flex flex-wrap gap-2">
+      {(open.length > 1 || upcoming) && (
+        <nav aria-label="Choose a cycle" className="chips">
           {open.map((c) => (
             <Link
               key={c.id}
               href={`/allocate?cycle=${c.id}`}
-              aria-current={c.id === selected?.id ? "page" : undefined}
-              className={`btn btn-sm ${c.id === selected?.id ? "btn-primary" : "btn-secondary"}`}
+              aria-current={!settingUp && c.id === selected?.id ? "page" : undefined}
+              className="chip"
             >
-              {c.name}
+              {c.name.split(" ")[0]}
+              {c.start_date > today && <span className="chip-note">from {formatShortDate(c.start_date)}</span>}
             </Link>
           ))}
+          {upcoming && (
+            <Link href="/allocate?cycle=next" aria-current={settingUp ? "page" : undefined} className="chip" data-tour="next-cycle">
+              {upcoming.name.split(" ")[0]}
+              <span className="chip-note">from {formatShortDate(upcoming.start_date)}</span>
+            </Link>
+          )}
         </nav>
       )}
 
-      {ready <= 0 ? (
+      {settingUp && upcoming ? (
+        <SetUpNextCycle name={upcoming.name} start={upcoming.start_date} end={upcoming.end_date} planned={upcoming.planned} ready={ready} />
+      ) : ready <= 0 ? (
         <p className="notice">
           {ready < 0
             ? "You've allocated more than you recorded. Add income or undo an allocation."

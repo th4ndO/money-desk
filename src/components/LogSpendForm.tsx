@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { logSpending } from "@/app/(app)/cycles/actions";
 import type { EntryKind } from "@/lib/types";
 import { ActionForm } from "./ActionForm";
+import { CategorySelect } from "./CategorySelect";
 import { EntryKindPicker, KIND_BUTTON, KindFields, type OpenLoanOption } from "./EntryKind";
 import { SubmitButton } from "./SubmitButton";
 
@@ -22,7 +23,7 @@ export function LogSpendForm({
   autoFocus,
 }: {
   cycleId: string;
-  envelopes: { id: string; name: string }[];
+  envelopes: { id: string; name: string; category?: string | null }[];
   loans?: OpenLoanOption[];
   showDate?: boolean;
   minDate?: string;
@@ -38,7 +39,10 @@ export function LogSpendForm({
 }) {
   const [kind, setKind] = useState<EntryKind>("spend");
   const [envelope, setEnvelope] = useState(quick[0]?.id ?? envelopes[0]?.id ?? "");
+  const [note, setNote] = useState("");
+  const [category, setCategory] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
+  const chosen = envelopes.find((e) => e.id === envelope);
   useEffect(() => {
     if (autoFocus) {
       amountRef.current?.focus({ preventScroll: true });
@@ -48,7 +52,11 @@ export function LogSpendForm({
     }
   }, [focusOnHash, autoFocus]);
   return (
-    <ActionForm action={logSpending} resetOnSuccess onSuccess={() => setKind("spend")} className="grid grid-cols-2 gap-3">
+    <ActionForm action={logSpending} resetOnSuccess onSuccess={() => {
+        setKind("spend");
+        setNote("");
+        setCategory("");
+      }} className="grid grid-cols-2 gap-3">
       <input type="hidden" name="cycle_id" value={cycleId} />
       <EntryKindPicker name="kind" value={kind} onChange={setKind} />
       {quick.length > 1 && (
@@ -83,12 +91,30 @@ export function LogSpendForm({
         </select>
       </div>
       <KindFields kind={kind} idPrefix={idPrefix} loans={loans} />
-      <div className={`space-y-1.5 ${showDate ? "" : "col-span-2"}`}>
+      <div className={`space-y-1.5 ${kind === "spend" || showDate ? "" : "col-span-2"}`}>
         <label htmlFor={`${idPrefix}-note`} className="label">Note <span className="font-normal text-muted">(optional)</span></label>
-        <input id={`${idPrefix}-note`} name="note" maxLength={200} autoComplete="off" className="input" placeholder={kind === "spend" ? "Checkers" : ""} />
+        <input
+          id={`${idPrefix}-note`}
+          name="note"
+          maxLength={200}
+          autoComplete="off"
+          className="input"
+          placeholder={kind === "spend" ? "Checkers" : ""}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
       </div>
+      {kind === "spend" && (
+        <CategorySelect
+          id={`${idPrefix}-category`}
+          value={category}
+          onChange={setCategory}
+          note={note}
+          envelope={chosen ? { name: chosen.name, category: chosen.category ?? null } : null}
+        />
+      )}
       {showDate && (
-        <div className="space-y-1.5">
+        <div className={`space-y-1.5 ${kind === "spend" ? "col-span-2" : ""}`}>
           <label htmlFor={`${idPrefix}-date`} className="label">Date</label>
           <input id={`${idPrefix}-date`} name="date" type="date" min={minDate} max={maxDate} defaultValue={defaultDate} className="input" />
         </div>

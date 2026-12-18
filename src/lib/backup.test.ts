@@ -24,6 +24,7 @@ describe("seed backup", () => {
       todos: 5,
       allocations: 0,
       wishlist: 0,
+      day_plans: 0,
     });
   });
 
@@ -71,7 +72,7 @@ describe("parseBackup", () => {
 
   it("rejects dangling references", () => {
     const bad = structuredClone(good);
-    bad.transactions.push({ id: fakeId(), cycle_id: fakeId(), cycle_item_id: null, amount_cents: 100, date: "2026-10-01", note: null, kind: "spend", counterparty: null, repays_id: null });
+    bad.transactions.push({ id: fakeId(), cycle_id: fakeId(), cycle_item_id: null, amount_cents: 100, date: "2026-10-01", note: null, kind: "spend", counterparty: null, repays_id: null, category: null });
     const r = parseBackup(JSON.stringify(bad));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain("missing cycle");
@@ -136,7 +137,7 @@ describe("lending in backups", () => {
   const cycleId = good.cycles[1].id;
   const tx = (o: Partial<(typeof good.transactions)[number]>) => ({
     id: fakeId(), cycle_id: cycleId, cycle_item_id: null, amount_cents: 100, date: "2026-10-24", note: null,
-    kind: "spend" as const, counterparty: null, repays_id: null, ...o,
+    kind: "spend" as const, counterparty: null, repays_id: null, category: null as string | null, ...o,
   });
 
   it("treats older entries without a kind as spending", () => {
@@ -161,5 +162,22 @@ describe("lending in backups", () => {
     const spend = tx({});
     b.transactions.push(spend, tx({ kind: "refund", repays_id: spend.id }));
     expect(parseBackup(JSON.stringify(b)).ok).toBe(false);
+  });
+  it("accepts day plans and rejects ones pointing at missing rows", () => {
+    const ok = structuredClone(good);
+    const spend = tx({});
+    ok.transactions.push(spend);
+    const plan = {
+      id: fakeId(), cycle_id: cycleId, cycle_item_id: null, date: "2026-10-24", title: "Lunch",
+      amount_cents: 8000, category: "eating_out", transaction_id: spend.id, skipped: false, sort_order: 0,
+    };
+    ok.day_plans.push(plan);
+    expect(parseBackup(JSON.stringify(ok)).ok).toBe(true);
+    const missing = structuredClone(good);
+    missing.day_plans.push({ ...plan, transaction_id: fakeId() });
+    expect(parseBackup(JSON.stringify(missing)).ok).toBe(false);
+    const skippedButLogged = structuredClone(ok);
+    skippedButLogged.day_plans[0].skipped = true;
+    expect(parseBackup(JSON.stringify(skippedButLogged)).ok).toBe(false);
   });
 });

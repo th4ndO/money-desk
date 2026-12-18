@@ -4,6 +4,7 @@ import Link from "next/link";
 import { deleteTransaction } from "@/app/(app)/cycles/actions";
 import { undoAllocation } from "@/app/(app)/allocate/actions";
 import { deleteIncome } from "@/app/(app)/income/actions";
+import { categoryByKey } from "@/lib/categories";
 import { formatShortDate } from "@/lib/dates";
 import { type HistoryEntry, signedAmount } from "@/lib/history";
 import { ActionForm } from "./ActionForm";
@@ -50,7 +51,8 @@ export function HistoryList({ entries, empty = "Nothing yet.", plain = false }: 
           <ul className={plain ? "" : "list-card"}>
             {day.items.map((e) => {
               const undo = e.undo ? UNDO[e.undo] : null;
-              const icon = ICON[e.type];
+              const cat = categoryByKey(e.category);
+              const icon = cat ? { d: cat.icon, tone: ICON[e.type].tone } : ICON[e.type];
               return (
                 <li key={e.key} className="row py-3">
                   <span aria-hidden className={`icon-tile h-9 w-9 ${icon.tone}`}>
@@ -61,6 +63,7 @@ export function HistoryList({ entries, empty = "Nothing yet.", plain = false }: 
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{e.title}</p>
                     <p className="truncate text-sm text-muted">
+                      {cat && `${cat.label} · `}
                       {e.detail}
                       {e.cycleId && e.type !== "income" && (
                         <>

@@ -72,7 +72,7 @@ export async function getCycleBundle(supabase: DB, cycleId: string): Promise<Cyc
       .order("sort_order"),
     supabase
       .from("transactions")
-      .select("id, cycle_id, cycle_item_id, amount_cents, date, note, kind, counterparty, repays_id, created_at")
+      .select("id, cycle_id, cycle_item_id, amount_cents, date, note, kind, counterparty, repays_id, category, created_at")
       .eq("cycle_id", cycleId)
       .order("date", { ascending: false })
       .order("created_at", { ascending: false }),
@@ -92,7 +92,7 @@ export async function getItemsAndTransactions(supabase: DB, cycleIds: string[]) 
       .from("cycle_items")
       .select("id, cycle_id, recurring_item_id, name, kind, category, planned_cents, due_date, paid, paid_on, actual_cents, sort_order")
       .in("cycle_id", cycleIds),
-    supabase.from("transactions").select("id, cycle_id, cycle_item_id, amount_cents, date, note, kind, repays_id").in("cycle_id", cycleIds),
+    supabase.from("transactions").select("id, cycle_id, cycle_item_id, amount_cents, date, note, kind, repays_id, category").in("cycle_id", cycleIds),
   ]);
   if (items.error) throw items.error;
   if (txs.error) throw txs.error;
@@ -170,10 +170,10 @@ export async function getWorkingCycle(supabase: DB, today: ISODate): Promise<Cyc
  * spending, bills and allocations to its items (for envelope histories).
  */
 export async function getHistorySources(supabase: DB, cycleId?: string): Promise<HistorySources> {
-  const itemsQ = supabase.from("cycle_items").select("id, name, cycle_id, kind, paid, paid_on, actual_cents, planned_cents");
+  const itemsQ = supabase.from("cycle_items").select("id, name, cycle_id, kind, category, paid, paid_on, actual_cents, planned_cents");
   const txQ = supabase
     .from("transactions")
-    .select("id, amount_cents, date, note, kind, counterparty, repays_id, cycle_id, cycle_item_id, created_at")
+    .select("id, amount_cents, date, note, kind, counterparty, repays_id, cycle_id, cycle_item_id, category, created_at")
     .order("date", { ascending: false })
     .limit(500);
   const [items, txs, income, allocations, reserves, cycles] = await Promise.all([
@@ -199,7 +199,7 @@ export async function getHistorySources(supabase: DB, cycleId?: string): Promise
     allocations: (allocations.data ?? []).filter((a) => !cycleId || (a.cycle_item_id && itemIds.has(a.cycle_item_id))),
     transactions: txs.data ?? [],
     paidBills: itemRows.filter((i) => i.kind !== "envelope" && i.paid),
-    itemNames: new Map(itemRows.map((i) => [i.id, { name: i.name, cycleId: i.cycle_id }])),
+    itemNames: new Map(itemRows.map((i) => [i.id, { name: i.name, cycleId: i.cycle_id, category: i.category }])),
     reserveNames: new Map((reserves.data ?? []).map((r) => [r.id, r.name])),
     cycleNames: new Map((cycles.data ?? []).map((c) => [c.id, c.name])),
   };

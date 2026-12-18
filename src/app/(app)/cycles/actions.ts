@@ -21,6 +21,7 @@ import { createCycleStarting } from "@/lib/cycle-start";
 import { cycleIsOpen, getCycleBundle, getWorkingCycle, leftoverSource } from "@/lib/data";
 import { summariseCycle } from "@/lib/summary";
 import { formatDate, todayJHB } from "@/lib/dates";
+import { CATEGORY_KEYS } from "@/lib/categories";
 import { formatZAR } from "@/lib/money";
 
 const CLOSED = "This cycle is closed. Reopen it to make changes.";
@@ -44,7 +45,11 @@ export async function startCycle(_prev: ActionResult | null, fd: FormData): Prom
 
   if (parsed.data.go === "detail") redirect(`/cycles/${result.cycleId}`);
   refresh();
-  return ok(`Started ${result.bounds.name}`);
+  return ok(
+    result.funded > 0
+      ? `Started ${result.bounds.name} and funded ${formatZAR(result.funded)} of its plan`
+      : `Started ${result.bounds.name}`,
+  );
 }
 
 /* Bills ------------------------------------------------------------------- */
@@ -203,6 +208,8 @@ const spendSchema = z.object({
   kind: z.enum(["spend", "lend", "refund"]).optional().default("spend"),
   counterparty: zOptionalText(100),
   repays_id: z.string().optional().transform((s) => (s ? s : null)).pipe(zId.nullable()),
+  // Empty means "auto": worked out from the note and envelope when read.
+  category: z.string().optional().transform((s) => (s ? s : null)).pipe(z.enum(CATEGORY_KEYS).nullable()),
 });
 
 type Supa = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -298,6 +305,7 @@ export async function logSpending(_prev: ActionResult | null, fd: FormData): Pro
       kind: parsed.data.kind,
       counterparty: kindCheck.counterparty,
       repays_id: parsed.data.kind === "refund" ? parsed.data.repays_id : null,
+      category: parsed.data.kind === "spend" ? parsed.data.category : null,
     })
     .select("id")
     .single();
@@ -337,6 +345,7 @@ export async function updateTransaction(_prev: ActionResult | null, fd: FormData
       date: check.date,
       note: parsed.data.note,
       counterparty: kindCheck.counterparty,
+      category: existing.kind === "spend" ? parsed.data.category : null,
     })
     .eq("id", parsed.data.id)
     .eq("cycle_id", parsed.data.cycle_id);

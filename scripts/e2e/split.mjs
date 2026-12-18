@@ -13,7 +13,7 @@ const session = { access_token: sign({ sub, email, role: "authenticated", aud: "
 // December 2026, fully funded (R7 500): Rent paid, Internet and Savings still due,
 // R300 spent on groceries. R2 000 saved in reserves, less than a month of essentials.
 psql(`
-truncate public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist;
+truncate public.day_plans, public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist;
 insert into public.cycles (id, user_id, name, start_date, end_date, pocket_cents)
   values ('aaaaaaaa-0000-4000-8000-000000000001', '${sub}', 'December 2026', '2026-11-23', '2026-12-22', 750000);
 insert into public.cycle_items (user_id, cycle_id, name, kind, planned_cents, due_date, paid, paid_on, actual_cents, sort_order) values
@@ -106,7 +106,8 @@ check("More lists Save & spend", (await p.getByRole("link", { name: /Save & spen
 await p.goto(BASE + "/income"); await settle();
 check("Income links to it", (await p.getByRole("link", { name: "Save & spend" }).count()) === 1);
 await p.goto(BASE + "/guide"); await settle();
-check("guide explains it", (await p.textContent("main")).includes("How much to save and spend"));
+await p.getByRole("button", { name: /Step 5/ }).click();
+check("guide explains it", (await p.textContent("main")).includes("When a client pays") && (await p.getByRole("link", { name: "Show me Save & spend" }).count()) === 1);
 
 await b.close();
 const passed = results.filter(Boolean).length;

@@ -67,6 +67,8 @@ export interface TransactionRow {
   kind?: EntryKind;
   counterparty?: string | null;
   repays_id?: string | null;
+  /** Chosen category key; null means worked out from the note and envelope. */
+  category?: string | null;
   created_at?: string;
 }
 

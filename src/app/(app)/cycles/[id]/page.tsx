@@ -30,7 +30,7 @@ export default async function CycleDetail({ params }: PageProps<"/cycles/[id]">)
   const s = summariseCycle(cycle, items, transactions, today);
   const bills = items.filter((i) => i.kind !== "envelope");
   const envelopeItems = items.filter((i) => i.kind === "envelope");
-  const envelopeOptions = envelopeItems.map((e) => ({ id: e.id, name: e.name }));
+  const envelopeOptions = envelopeItems.map((e) => ({ id: e.id, name: e.name, category: e.category }));
   const envelopeName = new Map(envelopeItems.map((e) => [e.id, e.name]));
   const defaultDate = today < cycle.start_date ? cycle.start_date : today > cycle.end_date ? cycle.end_date : today;
 

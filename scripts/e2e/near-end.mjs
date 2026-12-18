@@ -16,7 +16,7 @@ const session = { access_token: sign({ sub, email, role: "authenticated", aud: "
 // R6 556.28 saved; only the Flexi deposit (R3 085) is the emergency fund.
 const bill = (name, cents, cat) => `('${sub}', '${name}', 'bill', ${cents}, 1, '${cat}')`;
 sql(`
-truncate public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist;
+truncate public.day_plans, public.allocations, public.transactions, public.cycle_items, public.cycles, public.recurring_items, public.income, public.reserves, public.todos, public.wishlist;
 insert into public.recurring_items (user_id, name, kind, amount_cents, due_day, category) values
   ${bill("Debt review", 158500, "Debt")}, ${bill("Liberty life cover", 50000, "Insurance")}, ${bill("Netflix", 22900, "Subscriptions")},
   ${bill("Supabase", 41200, "Work tools")}, ${bill("Canva", 11000, "Work tools")}, ${bill("Gym", 25000, "Health")},

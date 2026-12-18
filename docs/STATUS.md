@@ -135,3 +135,30 @@ balance entered today. Browser test: `scripts/e2e/bank-check.mjs` (20 checks).
 - iPhone fix: date fields were wider and taller than other fields and stuck out of their cards.
   Every field now has the same height, and grid columns shrink instead of overflowing. The audit
   script now checks that no control sticks out of its card.
+
+## Plan, categories, insights, guide (18 Dec 2026)
+
+- Migration `20261218090000_categories_and_day_plans.sql`: `transactions.category`,
+  `day_plans` (RLS own rows), `complete_day_plan(id, amount, today)`, and
+  `import_all` covering both. Backups and CSV export include them.
+- **Next month early:** Allocate shows next month's chip before it starts;
+  "Set up" creates it unfunded. Cycles that start by themselves now take their
+  plan from Ready to allocate (no longer assumed funded, which double counted).
+- **Categories** follow Stats SA's CPI groups (COICOP 2018). Left on Auto,
+  a category is worked out from the note and envelope when read. Gym is
+  "Gym and sport", a want (COICOP 09.4).
+- **Plan (nav):** a week strip; plans are held from the envelope that fits
+  their category; ticking logs a real entry (on the plan's day if late,
+  today if early); unticking or Undo reopens it. Room for a day = envelope
+  money (less earlier plans) ÷ days left.
+- **Insights (nav):** 50/30/20 bar (business left out), where it went by
+  category, spending per cycle, money put away; at most four tips (savings
+  under 20%, wants over 30%, debt over 10% of income (20/10 rule), emergency
+  fund under 6 months, envelopes over in 2+ recent cycles, unplanned > 10%,
+  subscriptions). Judges the last full cycle until the current one is half done.
+- **Guide:** seven steps with small demos; "Show me" spotlights the real page
+  (`?tour=key` → `[data-tour=key]`).
+- Nav is now Today · Plan · Log · Insights · More (History and Income in More;
+  Income also on Today's shortcuts).
+- Tests: 218 unit; e2e walkthrough 83, bank-check 20, friendly 27, auto-cycle 14,
+  split 24, notify 21, near-end 10, plan 37, insights 18, guide 13; crawl 26 pages × 4 views clean.

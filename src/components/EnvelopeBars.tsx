@@ -16,12 +16,15 @@ export function EnvelopeBars({
   readOnly = false,
   histories,
   loans = [],
+  held,
 }: {
   envelopes: EnvelopeSummary[];
   cycleId?: string;
   readOnly?: boolean;
   histories?: Map<string, HistoryEntry[]>;
   loans?: OpenLoanOption[];
+  /** Held for day plans that aren't ticked off yet, by envelope id. */
+  held?: Map<string, number>;
 }) {
   if (envelopes.length === 0) return <p className="text-muted">No envelopes in this cycle.</p>;
   return (
@@ -63,6 +66,7 @@ export function EnvelopeBars({
                   )}
                   {e.lent > 0 && <> · <span className="text-warn"><Money cents={e.lent} /> lent</span></>}
                   {e.repaidFromEarlier > 0 && <> · <span className="text-good">+<Money cents={e.repaidFromEarlier} /> back</span></>}
+                  {(held?.get(e.id) ?? 0) > 0 && <> · <span className="text-accent"><Money cents={held!.get(e.id)!} /> planned</span></>}
                 </span>
                 <span className="flex-none">{over ? "over" : "left"}</span>
               </div>
