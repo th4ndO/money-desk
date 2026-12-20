@@ -18,6 +18,10 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([work, new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+}
+
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || ("standalone" in navigator && Boolean((navigator as { standalone?: boolean }).standalone));
 
@@ -37,6 +41,8 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => reg.pushManager.getSubscription())
       .then((s) => {
+        // Re-send the address the phone already has, so the server can't drift out of step.
+        if (s) void savePushSubscription(s.toJSON()).catch(() => {});
         setSub(s);
         setState(s ? "on" : Notification.permission === "denied" ? "blocked" : "off");
       })
@@ -56,19 +62,26 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
   const turnOn = () =>
     run(async () => {
       if (!publicKey) return null;
+      const fail = (message: string) => ({ ok: false, message, at: Date.now() });
+      // Asked first, straight from the tap: iPhones only show the prompt for a tap.
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setState(permission === "denied" ? "blocked" : "off");
-        return { ok: false, message: "Notifications weren't allowed.", at: Date.now() };
+        return fail(permission === "denied" ? "Notifications are blocked. Allow them in your phone's settings." : "Notifications weren't allowed.");
       }
-      const reg = await navigator.serviceWorker.ready;
-      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
+      let s: PushSubscription;
+      try {
+        const reg = await withTimeout(navigator.serviceWorker.ready, 10_000);
+        s = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
+      } catch {
+        return fail("This phone wouldn't sign up for notifications. Close Money Desk fully, open it again and retry.");
+      }
       const r = await savePushSubscription(s.toJSON());
       if (r.ok) {
         setSub(s);
         setState("on");
       } else {
-        await s.unsubscribe();
+        await s.unsubscribe().catch(() => {});
       }
       return r;
     });
@@ -93,7 +106,8 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
         <p className="text-sm text-muted">Checking this device…</p>
       ) : state === "ios-install" ? (
         <p className="notice text-sm">
-          First tap Share, then <strong>Add to Home Screen</strong>, and open it from there.
+          On iPhone, notifications only work in the installed app. In Safari tap Share, then{" "}
+          <strong>Add to Home Screen</strong>. Open Money Desk from the new icon, sign in, and turn them on there.
         </p>
       ) : state === "unsupported" ? (
         <p className="notice text-sm">This browser can&apos;t show notifications.</p>

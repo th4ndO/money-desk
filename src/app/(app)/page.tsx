@@ -15,6 +15,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { LeftoverCard } from "@/components/LeftoverCard";
 import { BankCheckCard } from "@/components/BankCheckCard";
 import { AttentionList } from "@/components/AttentionList";
+import { PushNudge } from "@/components/PushNudge";
 import { StarterForm } from "@/components/StarterForm";
 import { StartDayForm } from "@/app/(app)/settings/forms";
 import { needsAttention } from "@/lib/attention";
@@ -173,6 +174,8 @@ export default async function Dashboard() {
       )}
 
       <AttentionList items={attention} cycleId={cycle.id} />
+
+      <PushNudge />
 
       {!closed && (todayPlans.length > 0 || stalePlans > 0) && (
         <Link href="/plan" className="card flex items-center gap-3" data-tour="today-plan">
