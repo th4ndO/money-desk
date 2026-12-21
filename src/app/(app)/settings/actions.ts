@@ -115,3 +115,24 @@ export async function setFamilyPin(_prev: ActionResult | null, fd: FormData): Pr
   if (error) return fail(NETWORK_FAIL);
   return ok(`${member.label}'s PIN is set.`);
 }
+
+/**
+ * Wipes all of this person's money data in one transaction: cycles, spending,
+ * income, allocations, recurring items, reserves, to-dos, wish list and plans.
+ * Kept: sign-in and PIN, family accounts, this phone's notifications, the
+ * cycle start day and notification choices. Can't be undone.
+ */
+export async function resetEverything(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  if (String(fd.get("confirm") ?? "").trim().toUpperCase() !== "RESET") return fail("Type RESET to confirm.");
+  const { supabase, user } = await requireUser();
+  const settings = await getSettings(supabase);
+  const prefs = await supabase.from("settings").select("notify_details, notify_bills, notify_log, notify_bank, notify_plans").maybeSingle();
+  const { error } = await supabase.rpc("import_all", {
+    p: { settings: { cycle_start_day: settings.cycle_start_day, bank_balance_cents: null, bank_balance_on: null } },
+  });
+  if (error) return fail(`Reset failed and nothing was changed: ${error.message}`);
+  // import_all recreated settings with defaults; put the notification choices back.
+  if (prefs.data) await supabase.from("settings").update(prefs.data).eq("user_id", user.id);
+  refresh();
+  return ok("Everything was reset. Start fresh from Today.");
+}

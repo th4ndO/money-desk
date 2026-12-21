@@ -7,7 +7,7 @@ import { isOwnerEmail, vapidPublicKey } from "@/lib/env";
 import type { NotifyPrefs } from "@/lib/notify";
 import { NotificationsCard } from "./NotificationsCard";
 import { ThemePicker } from "@/components/ThemeToggle";
-import { ChangePinForm, FamilyPinForm, ImportForm, LoadStartingData, StartDayForm } from "./forms";
+import { ChangePinForm, FamilyPinForm, ImportForm, LoadStartingData, ResetForm, StartDayForm } from "./forms";
 
 export const metadata = { title: "Settings" };
 
@@ -107,6 +107,11 @@ export default async function SettingsPage() {
           ))}
         </section>
       )}
+
+      <section className="card space-y-3 border-bad" aria-labelledby="reset-title">
+        <h2 id="reset-title" className="font-semibold text-bad">Start over</h2>
+        <ResetForm />
+      </section>
 
       <form action={signOut}>
         <button type="submit" className="btn btn-secondary">Sign out</button>

@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useToast } from "@/components/Toast";
 import { type Backup, backupCounts, parseBackup } from "@/lib/backup";
-import { changePin, importBackup, loadStartingData, saveStartDay, setFamilyPin } from "./actions";
+import { changePin, importBackup, loadStartingData, resetEverything, saveStartDay, setFamilyPin } from "./actions";
 
 export function StartDayForm({ day }: { day: number }) {
   return (
@@ -123,6 +123,53 @@ export function FamilyPinForm({ id, label }: { id: string; label: string }) {
         <input id={`pin-${id}`} name="pin" type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="off" minLength={4} maxLength={8} required className="input money" />
       </div>
       <SubmitButton className="btn btn-secondary" pending="Saving…">Set PIN</SubmitButton>
+    </ActionForm>
+  );
+}
+
+/** Start over: wipes all money data after a backup and a typed RESET. */
+export function ResetForm() {
+  const [typed, setTyped] = useState("");
+  return (
+    <ActionForm
+      action={resetEverything}
+      className="space-y-3"
+      onSuccess={() => {
+        setTyped("");
+        try {
+          sessionStorage.removeItem("md-tour-step");
+          localStorage.removeItem("md-push-nudge-hidden");
+        } catch {
+          // Nothing stored.
+        }
+      }}
+    >
+      <ol className="list-inside list-decimal space-y-1 text-sm">
+        <li>
+          <a href="/export/json" className="link font-medium" download>Download a backup</a> in case you want it back.
+        </li>
+        <li>Type RESET below.</li>
+      </ol>
+      <p className="text-sm text-muted">
+        Deletes all cycles, spending, income, allocations, recurring items, reserves, to-dos, wish list and plans. Your PIN, family
+        accounts, notifications and cycle start day stay.
+      </p>
+      <div className="space-y-1.5">
+        <label htmlFor="reset-confirm" className="label">Type RESET</label>
+        <input
+          id="reset-confirm"
+          name="confirm"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          className="input"
+        />
+      </div>
+      <SubmitButton className="btn btn-danger w-full" pending="Resetting…" disabled={typed.trim().toUpperCase() !== "RESET"}>
+        Reset everything
+      </SubmitButton>
     </ActionForm>
   );
 }
