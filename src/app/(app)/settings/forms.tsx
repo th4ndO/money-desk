@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { DownloadLink } from "@/components/DownloadLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { useToast } from "@/components/Toast";
 import { type Backup, backupCounts, parseBackup } from "@/lib/backup";
@@ -146,7 +147,7 @@ export function ResetForm() {
     >
       <ol className="list-inside list-decimal space-y-1 text-sm">
         <li>
-          <a href="/export/json" className="link font-medium" download>Download a backup</a> in case you want it back.
+          <DownloadLink href="/export/json" className="link font-medium">Download a backup</DownloadLink> in case you want it back.
         </li>
         <li>Type RESET below.</li>
       </ol>

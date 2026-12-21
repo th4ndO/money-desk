@@ -1,4 +1,5 @@
 import { signOut } from "@/app/actions";
+import { DownloadLink } from "@/components/DownloadLink";
 import { PageHeader } from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { BACKUP_TABLES } from "@/lib/backup";
@@ -75,12 +76,12 @@ export default async function SettingsPage() {
 
       <section className="card space-y-3" aria-labelledby="export-title">
         <h2 id="export-title" className="font-semibold">Back up</h2>
-        <a href="/export/json" className="btn btn-primary" download>Download full backup (JSON)</a>
+        <DownloadLink href="/export/json" className="btn btn-primary">Download full backup (JSON)</DownloadLink>
         <details>
           <summary className="text-sm text-muted hover:text-text">Spreadsheet files (CSV)</summary>
           <ul className="link-list mt-2">
             {BACKUP_TABLES.map((t) => (
-              <li key={t}><a href={`/export/csv/${t}`} className="link" download>{CSV_LABELS[t]}</a></li>
+              <li key={t}><DownloadLink href={`/export/csv/${t}`} className="link">{CSV_LABELS[t]}</DownloadLink></li>
             ))}
           </ul>
         </details>
