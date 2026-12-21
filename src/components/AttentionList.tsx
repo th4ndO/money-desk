@@ -108,7 +108,7 @@ export function AttentionList({ items, cycleId, money }: { items: AttentionItem[
   rows.sort((a, b) => RANK[a.tone] - RANK[b.tone]);
 
   return (
-    <section aria-labelledby="attention-title">
+    <section aria-labelledby="attention-title" data-tour="today-todo">
       <div className="section-head">
         <h2 id="attention-title" className="section-title">To do</h2>
         <span className="pill pill-warn">{rows.length}</span>

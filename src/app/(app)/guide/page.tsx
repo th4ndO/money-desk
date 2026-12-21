@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { StartTourButton } from "@/components/StartTourButton";
 import { GuideTour } from "./GuideTour";
 
 export const metadata = { title: "Guide" };
@@ -26,6 +27,14 @@ export default function GuidePage() {
   return (
     <div className="guide space-y-8 leading-relaxed">
       <PageHeader title="How Money Desk works" subtitle="Seven quick steps. Try each one." />
+
+      <section className="tour-start" aria-labelledby="tour-start-title">
+        <div className="min-w-0">
+          <h2 id="tour-start-title" className="font-semibold">Take the tour</h2>
+          <p className="text-sm text-muted">A guide walks you through the real app, one part at a time. About a minute.</p>
+        </div>
+        <StartTourButton>Start</StartTourButton>
+      </section>
 
       <GuideTour />
 

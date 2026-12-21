@@ -1652,3 +1652,90 @@ main > div > *:nth-child(n + 7) { animation-delay: 0.24s; }
   box-shadow: var(--shadow);
   animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
+
+/* ---- Guided tour (GuidedTour.tsx) ----------------------------------------- */
+/* The window over the lit part; its huge shadow dims everything else, nav included. */
+.tour-hole {
+  position: fixed;
+  z-index: 42;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 3px var(--accent), 0 0 0 100vmax rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  animation: tour-hole-in 0.3s ease-out both;
+}
+/* Catches taps so the page can't be changed mid-tour; dims when nothing is lit. */
+.tour-block {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+}
+.tour-block-dim {
+  background: rgb(0 0 0 / 0.55);
+}
+.tour-guide {
+  position: fixed;
+  z-index: 43;
+  left: 1rem;
+  right: 1rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 1rem 1.125rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.28);
+  animation: tour-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tour-hole-in {
+  from { opacity: 0; }
+}
+@keyframes tour-in {
+  from { opacity: 0; translate: 0 10px; scale: 0.98; }
+}
+.tour-x {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.5rem -0.5rem 0 0;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.tour-x:hover {
+  background: var(--surface-2);
+}
+.tour-dots {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.875rem;
+}
+.tour-dots span {
+  height: 0.375rem;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+.tour-dots span.done {
+  background: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.tour-dots span.on {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-guide { animation: none; }
+  .tour-hole { animation: none; }
+}
+.tour-start {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.tour-start .btn {
+  flex: none;
+}

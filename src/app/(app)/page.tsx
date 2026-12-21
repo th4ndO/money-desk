@@ -172,7 +172,7 @@ export default async function Dashboard() {
         </section>
       )}
 
-      <nav className="quick" aria-label="Shortcuts">
+      <nav className="quick" aria-label="Shortcuts" data-tour="today-quick">
         <Link href={`/allocate?cycle=${cycle.id}`}>
           <span className="quick-icon"><Icon d="M12 5v14M5 12h14" /></span>
           Allocate

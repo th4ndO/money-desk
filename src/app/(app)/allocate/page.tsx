@@ -108,7 +108,7 @@ export default async function AllocatePage({ searchParams }: PageProps<"/allocat
     <div className="space-y-6">
       <PageHeader title="Allocate" />
 
-      <section className="card">
+      <section className="card" data-tour="allocate-ready">
         <p className="text-sm text-muted">Ready to allocate</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight"><Money cents={ready} signed /></p>
         <p className="mt-1 text-sm text-muted">

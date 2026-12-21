@@ -97,7 +97,7 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
     });
 
   return (
-    <section id="notifications" className="card scroll-mt-4 space-y-3" aria-labelledby="notify-title">
+    <section id="notifications" data-tour="settings-notify" className="card scroll-mt-4 space-y-3" aria-labelledby="notify-title">
       <h2 id="notify-title" className="font-semibold">Notifications</h2>
 
       {!publicKey || !prefs ? (
