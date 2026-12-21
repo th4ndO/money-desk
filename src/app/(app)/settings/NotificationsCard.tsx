@@ -135,6 +135,7 @@ export function NotificationsCard({ publicKey, prefs }: { publicKey: string | nu
         <ActionForm action={saveNotifyPrefs} className="space-y-2 border-t border-border pt-3" aria-label="What to be told about">
           <p className="label">Tell me about</p>
           <Check name="bills" label="Bills due soon" on={prefs.bills} />
+          {prefs.plans !== undefined && <Check name="plans" label="Today's plans" on={prefs.plans} />}
           <Check name="log" label="Nothing logged for 3 days" on={prefs.log} />
           <Check name="bank" label="Sunday bank check" on={prefs.bank} />
           <Check

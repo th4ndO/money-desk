@@ -34,10 +34,18 @@ export default async function SettingsPage() {
   ]);
   // Read on its own so the page still works before the notifications migration.
   const notify = await supabase.from("settings").select("notify_details, notify_bills, notify_log, notify_bank").maybeSingle();
+  // And again for the day-plans switch, which came later.
+  const plansPref = await supabase.from("settings").select("notify_plans").maybeSingle();
   const prefs: NotifyPrefs | null =
     notify.error || !notify.data
       ? null
-      : { details: notify.data.notify_details, bills: notify.data.notify_bills, log: notify.data.notify_log, bank: notify.data.notify_bank };
+      : {
+          details: notify.data.notify_details,
+          bills: notify.data.notify_bills,
+          log: notify.data.notify_log,
+          bank: notify.data.notify_bank,
+          plans: plansPref.error || !plansPref.data ? undefined : plansPref.data.notify_plans,
+        };
   const members = (family.data ?? []) as { user_id: string; label: string }[];
   // The starting data is the owner's own budget, so only their account is offered it.
   const empty = isOwnerEmail(user.email) && (recurring.count ?? 0) === 0 && (cycles.count ?? 0) === 0;

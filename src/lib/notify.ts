@@ -10,6 +10,10 @@ export interface DigestFacts {
   unclosed: string | null;
   last_entry: ISODate | null;
   bank_on: ISODate | null;
+  /** Today's plans not yet ticked off or skipped. Missing before the day-plans digest. */
+  plans?: { name: string; cents: number }[];
+  /** Earlier plans in open cycles still waiting to be ticked off or skipped. */
+  plans_earlier?: number;
 }
 
 export interface NotifyPrefs {
@@ -18,6 +22,8 @@ export interface NotifyPrefs {
   bills: boolean;
   log: boolean;
   bank: boolean;
+  /** Today's day plans. Missing (treated as on) before the setting existed. */
+  plans?: boolean;
 }
 
 export interface PushMessage {
@@ -64,6 +70,23 @@ export function composeDigest(f: DigestFacts, prefs: NotifyPrefs, today: ISODate
       ].filter(Boolean);
       lines.push({ text: `${parts.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()), url: "/" });
     }
+  }
+
+  const plans = f.plans ?? [];
+  const earlier = f.plans_earlier ?? 0;
+  if (prefs.plans !== false && (plans.length > 0 || earlier > 0)) {
+    const parts: string[] = [];
+    if (plans.length > 0) {
+      if (prefs.details) {
+        const shown = plans.slice(0, 3).map((p) => `${p.name} ${formatZAR(p.cents)}`);
+        const more = plans.length - shown.length;
+        parts.push(`Planned today: ${shown.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`);
+      } else {
+        parts.push(`${plural(plans.length, "thing", "things")} planned today.`.replace(/^./, (c) => c.toUpperCase()));
+      }
+    }
+    if (earlier > 0) parts.push(`${plural(earlier, "earlier plan", "earlier plans")} to tick off or skip.`.replace(/^./, (c) => c.toUpperCase()));
+    lines.push({ text: parts.join(" "), url: "/plan" });
   }
 
   if (prefs.log && f.cycle && daysBetween(f.cycle.start_date, today) >= QUIET_DAYS) {

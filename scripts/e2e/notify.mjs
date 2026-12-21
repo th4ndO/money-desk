@@ -65,9 +65,14 @@ insert into public.cycle_items (user_id, cycle_id, name, kind, planned_cents, du
   ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', 'Gym', 'bill', 25000, '2026-12-27', 3);
 insert into public.transactions (user_id, cycle_id, amount_cents, date, kind, created_at)
   values ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', 5000, '2026-12-15', 'spend', '2026-12-15 10:00+02');
+insert into public.day_plans (user_id, cycle_id, date, title, amount_cents, skipped, sort_order) values
+  ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-12-20', 'Groceries', 45000, false, 1),
+  ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-12-20', 'Coffee', 4000, true, 2),
+  ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-12-18', 'Bread', 2500, false, 1),
+  ('${sub}', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-12-21', 'Haircut', 15000, false, 1);
 insert into public.settings (user_id) values ('${sub}') on conflict (user_id) do nothing;
 update public.settings set bank_balance_cents = 100000, bank_balance_on = '2026-12-12', notified_on = null, notify_details = false,
-  notify_bills = true, notify_log = true, notify_bank = true;
+  notify_bills = true, notify_log = true, notify_bank = true, notify_plans = true;
 insert into private.push_key (id, key_sha256) values (1, encode(sha256(convert_to('${SECRET}', 'UTF8')), 'hex'))
   on conflict (id) do update set key_sha256 = excluded.key_sha256;
 `);
@@ -124,7 +129,7 @@ let r = await (await cron()).json();
 check("cron sends one message", r.people === 1 && r.sent === 1, JSON.stringify(r));
 const daily = await lastMessage(2);
 check("daily message lists what needs doing, without names or amounts",
-  daily?.body === "1 bill overdue, 1 bill due today.\nNothing logged for 5 days. Take a minute to catch up.\nTime for your weekly bank check.", JSON.stringify(daily?.body));
+  daily?.body === "1 bill overdue, 1 bill due today.\n1 thing planned today. 1 earlier plan to tick off or skip.\nNothing logged for 5 days. Take a minute to catch up.\nTime for your weekly bank check.", JSON.stringify(daily?.body));
 check("tapping it opens Today", daily?.url === "/");
 r = await (await cron()).json();
 check("a second call the same day sends nothing", r.people === 0 && received.length === 2, JSON.stringify(r));
@@ -140,6 +145,16 @@ await cron();
 const detailed = await lastMessage(3);
 check("details show bills and amounts", (detailed?.body ?? "").replace(/\s/g, " ").startsWith("Water R1 000 overdue since 18 Dec, Rent R3 500 due today."), JSON.stringify(detailed?.body));
 check("switched-off nudge left out", !(detailed?.body ?? "").includes("Nothing logged"));
+check("details name today's open plans only", (detailed?.body ?? "").replace(/\s/g, " ").includes("Planned today: Groceries R450. 1 earlier plan to tick off or skip."), JSON.stringify(detailed?.body));
+
+// 5b. Plans switched off.
+await p.getByLabel("Today's plans").uncheck();
+await card().getByRole("button", { name: "Save" }).click();
+check("plans switch saves", (await toast("Saved")) && psql("select notify_plans from settings") === "f");
+psql("update settings set notified_on = null");
+await cron();
+const noPlans = await lastMessage(4);
+check("plans left out when switched off", noPlans && !/plan/i.test(noPlans.body), JSON.stringify(noPlans?.body));
 
 // 6. A device that no longer exists is forgotten.
 psql(`insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ('${sub}', 'https://localhost:9443/push/gone', '${keys.p256dh}', '${keys.auth}'); update settings set notified_on = null;`);

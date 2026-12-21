@@ -51,7 +51,7 @@ export async function sendTestPush(): Promise<ActionResult> {
   return r.sent > 0 ? ok(`Sent to ${r.sent} ${r.sent === 1 ? "device" : "devices"}`) : fail("Couldn't reach your device. Turn notifications off and on again.");
 }
 
-const prefsSchema = z.object({ details: zCheckbox, bills: zCheckbox, log: zCheckbox, bank: zCheckbox });
+const prefsSchema = z.object({ details: zCheckbox, bills: zCheckbox, plans: zCheckbox, log: zCheckbox, bank: zCheckbox });
 
 export async function saveNotifyPrefs(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const parsed = parseForm(prefsSchema, fd);
@@ -61,7 +61,7 @@ export async function saveNotifyPrefs(_prev: ActionResult | null, fd: FormData):
   const p = parsed.data;
   const { error } = await supabase
     .from("settings")
-    .update({ notify_details: p.details, notify_bills: p.bills, notify_log: p.log, notify_bank: p.bank })
+    .update({ notify_details: p.details, notify_bills: p.bills, notify_plans: p.plans, notify_log: p.log, notify_bank: p.bank })
     .eq("id", settings.id);
   if (error) return fail(NETWORK_FAIL);
   refresh();

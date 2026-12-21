@@ -64,4 +64,49 @@ describe("composeDigest", () => {
     const f = { ...quiet, last_entry: null, bills: [{ name: "Rent", due_date: MON, cents: 1 }] };
     expect(composeDigest(f, { details: false, bills: false, log: false, bank: false }, MON)).toBeNull();
   });
+
+  describe("day plans", () => {
+    const plans = [
+      { name: "Groceries", cents: 45000 },
+      { name: "Uber", cents: 8500 },
+      { name: "Coffee", cents: 4000 },
+      { name: "Airtime", cents: 2900 },
+    ];
+
+    it("counts today's plans without naming them by default and opens Plan", () => {
+      const m = composeDigest({ ...quiet, plans: plans.slice(0, 2) }, all, MON)!;
+      expect(m.body).toBe("2 things planned today.");
+      expect(m.body).not.toMatch(/Groceries|R\d/);
+      expect(m.url).toBe("/plan");
+    });
+
+    it("names plans and amounts when details are on, three at most", () => {
+      expect(composeDigest({ ...quiet, plans }, { ...all, details: true }, MON)!.body.replace(/\s/g, " ")).toBe(
+        "Planned today: Groceries R450, Uber R85, Coffee R40, and 1 more.",
+      );
+    });
+
+    it("mentions earlier plans still waiting, alone or after today's", () => {
+      expect(composeDigest({ ...quiet, plans_earlier: 1 }, all, MON)!.body).toBe("1 earlier plan to tick off or skip.");
+      expect(composeDigest({ ...quiet, plans: plans.slice(0, 1), plans_earlier: 3 }, all, MON)!.body).toBe(
+        "1 thing planned today. 3 earlier plans to tick off or skip.",
+      );
+    });
+
+    it("comes after bills, which keep the tap target", () => {
+      const m = composeDigest({ ...quiet, plans: plans.slice(0, 1), bills: [{ name: "Rent", due_date: MON, cents: 1 }] }, all, MON)!;
+      expect(m.body).toBe("1 bill due today.\n1 thing planned today.");
+      expect(m.url).toBe("/");
+    });
+
+    it("can be switched off, and is on when the setting predates it", () => {
+      expect(composeDigest({ ...quiet, plans, plans_earlier: 2 }, { ...all, plans: false }, MON)).toBeNull();
+      expect(composeDigest({ ...quiet, plans }, all, MON)).not.toBeNull();
+    });
+
+    it("stays silent with no plans, and copes with a digest that has no plan fields", () => {
+      expect(composeDigest({ ...quiet, plans: [], plans_earlier: 0 }, all, MON)).toBeNull();
+      expect(composeDigest(quiet, all, MON)).toBeNull();
+    });
+  });
 });
