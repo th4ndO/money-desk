@@ -185,7 +185,7 @@ check("allocating says what is left", await toast("Allocated R2\u00a0500. R6\u00
 
 await go("/");
 main = await page.textContent("main");
-check("dashboard shows R6 000 ready to allocate", main.includes("Ready to allocate") && main.includes("R6\u00a0000"));
+check("dashboard shows R6 000 ready to allocate", main.includes("R6\u00a0000 ready to allocate"));
 check("Personal shows R1 000 + R500 added", main.includes("R1\u00a0000 + R500 added"));
 check("pocket grew by R500: R3 712 left", main.includes("R3\u00a0712"));
 

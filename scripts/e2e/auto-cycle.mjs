@@ -35,8 +35,8 @@ check("January plans R9 745 (gym's 30 Dec debit included)", main.includes("R9 7
 check("leftover card shows December's R8 745", main.includes("Left over from December") && main.includes("R8 745"));
 await p.getByRole("button", { name: "Add to Ready to allocate" }).click();
 check("carrying it over confirms", await toast("R8 745 from December 2026 is now ready to allocate"));
-await p.getByText("Already added to Ready to allocate").waitFor({ timeout: 8000 });
-check("card then says it was already added", true);
+await p.getByText("Left over from December").waitFor({ state: "detached", timeout: 8000 });
+check("the leftover row goes once it's carried", true);
 check("carried over exactly once", sql("select count(*) from income where source = 'Left over from December 2026'") === "1");
 
 // Wish list

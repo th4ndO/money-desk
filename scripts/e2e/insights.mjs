@@ -77,7 +77,10 @@ for (const scheme of ["light", "dark"]) {
     check("four tips, biggest first", JSON.stringify(tt) === JSON.stringify([
       "Emergency fund: 0.6 of 6 months", "Groceries ran over 2 of 2 cycles", "Debt repayments are 18% of income", "Save R393 more a cycle",
     ]), JSON.stringify(tt));
-    check("tips name their source", (await text("[data-tour=insights-improve]")).includes("20/10 rule (Experian, Chase)"));
+    const debtWhy = p.locator("[data-tour=insights-improve] li").nth(2).locator("details");
+    check("sources wait behind Why?", !(await debtWhy.getByText("20/10 rule (Experian, Chase)").isVisible()));
+    await debtWhy.getByText("Why?").click();
+    check("tapping Why? names the source and stays on the page", (await debtWhy.getByText("20/10 rule (Experian, Chase)").isVisible()) && p.url().includes("/insights"));
 
     const where = await text("#where");
     check("where it went: debt first, gym is a want", where.includes("R6 376 on bills and spending") && where.indexOf("Debt") < where.indexOf("Groceries") && where.includes("Gym and spor"), where.slice(0, 300));

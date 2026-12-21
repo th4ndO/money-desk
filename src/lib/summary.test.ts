@@ -111,6 +111,11 @@ describe("summariseCycle", () => {
     );
   });
 
+  it("says a cycle with nothing in its pocket isn't funded, rather than on track", () => {
+    expect(summariseCycle({ ...cycle, pocket_cents: 0 }, [], [], "2026-11-13").health).toBe("Not funded");
+    expect(summariseCycle({ ...cycle, pocket_cents: 0 }, [ci({ planned_cents: 200 })], [], "2026-11-13").health).toBe("Not funded");
+  });
+
   it("puts overspent above everything else", () => {
     const o = summariseCycle(
       { ...cycle, pocket_cents: 1000 },

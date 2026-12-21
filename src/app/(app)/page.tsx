@@ -12,7 +12,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUser } from "@/lib/auth";
 import { generateCycleItems, plannedTotal, proposeCycleForToday } from "@/lib/cycles";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { LeftoverCard } from "@/components/LeftoverCard";
 import { BankCheckCard } from "@/components/BankCheckCard";
 import { AttentionList } from "@/components/AttentionList";
 import { PushNudge } from "@/components/PushNudge";
@@ -64,6 +63,7 @@ export default async function Dashboard() {
   const todayPlans = plans.filter((p) => p.date === today && !p.skipped);
   const todayOpen = todayPlans.filter(isOpen);
   const stalePlans = plans.filter((p) => p.date < today && isOpen(p)).length;
+  const unfunded = !closed && s.health === "Not funded";
   const spentPct = s.pocket > 0 ? Math.min(100, Math.max(0, Math.round((s.spent / s.pocket) * 100))) : 0;
   const attention = closed
     ? []
@@ -108,44 +108,69 @@ export default async function Dashboard() {
         </p>
       )}
 
-      <section className="hero" aria-labelledby="left-label" data-tour="today-hero">
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <p id="left-label" className="text-sm font-medium text-white/85">Left in pocket</p>
-          {!closed && !ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
-        </div>
-        <p className="hero-amount relative z-10 mt-3">
-          <CountUp cents={s.left} signed />
-        </p>
-        <p className="relative z-10 mt-2 text-sm text-white/85">
-          <Money cents={s.spent} /> spent of <Money cents={s.pocket} />
-        </p>
-        <div className="bar-wrap relative z-10 mt-3">
-          <div
-            className="bar"
-            role="meter"
-            aria-label="Share of the pocket spent"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={spentPct}
-          >
-            <span style={{ width: `${spentPct}%` }} />
+      {unfunded ? (
+        <section className="hero" aria-labelledby="left-label" data-tour="today-hero">
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <p id="left-label" className="text-sm font-medium text-white/85">Not funded yet</p>
+            {!ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
           </div>
-        </div>
-        <dl className="hero-stats relative z-10">
-          <div>
-            <dt>Safe per day</dt>
-            <dd><Money cents={s.safePerDay} /></dd>
+          {s.planned > 0 ? (
+            <>
+              <p className="hero-amount relative z-10 mt-3">
+                <CountUp cents={s.planned} />
+              </p>
+              <p className="relative z-10 mt-2 text-sm text-white/85">
+                needed for {cycle.name.split(" ")[0]}&apos;s plan
+                {ready > 0 && <> · <Money cents={ready} /> ready to allocate</>}
+              </p>
+            </>
+          ) : (
+            <p className="relative z-10 mt-3 text-sm text-white/85">
+              Give {cycle.name.split(" ")[0]} its money to see what&apos;s left and a safe amount per day.
+            </p>
+          )}
+          <Link href={`/allocate?cycle=${cycle.id}`} className="btn hero-btn relative z-10 mt-4">Allocate</Link>
+        </section>
+      ) : (
+        <section className="hero" aria-labelledby="left-label" data-tour="today-hero">
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <p id="left-label" className="text-sm font-medium text-white/85">Left in pocket</p>
+            {!closed && !ahead && <span className="hero-chip">{s.daysLeft} {s.daysLeft === 1 ? "day" : "days"} left</span>}
           </div>
-          <div>
-            <dt>Bills paid</dt>
-            <dd className="money">{s.billsPaidCount}/{s.billsCount}</dd>
+          <p className="hero-amount relative z-10 mt-3">
+            <CountUp cents={s.left} signed />
+          </p>
+          <p className="relative z-10 mt-2 text-sm text-white/85">
+            <Money cents={s.spent} /> spent of <Money cents={s.pocket} />
+          </p>
+          <div className="bar-wrap relative z-10 mt-3">
+            <div
+              className="bar"
+              role="meter"
+              aria-label="Share of the pocket spent"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={spentPct}
+            >
+              <span style={{ width: `${spentPct}%` }} />
+            </div>
           </div>
-          <div>
-            <dt>Still due</dt>
-            <dd><Money cents={s.billsDue} /></dd>
-          </div>
-        </dl>
-      </section>
+          <dl className="hero-stats relative z-10">
+            <div>
+              <dt>Safe per day</dt>
+              <dd><Money cents={s.safePerDay} /></dd>
+            </div>
+            <div>
+              <dt>Bills paid</dt>
+              <dd className="money">{s.billsPaidCount}/{s.billsCount}</dd>
+            </div>
+            <div>
+              <dt>Still due</dt>
+              <dd><Money cents={s.billsDue} /></dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
       <nav className="quick" aria-label="Shortcuts">
         <Link href={`/allocate?cycle=${cycle.id}`}>
@@ -173,7 +198,17 @@ export default async function Dashboard() {
         </section>
       )}
 
-      <AttentionList items={attention} cycleId={cycle.id} />
+      <AttentionList
+        items={attention}
+        cycleId={cycle.id}
+        money={{
+          cycleId: cycle.id,
+          // While the cycle has no money at all, the top card asks for it instead.
+          ready: unfunded && ready > 0 ? 0 : ready,
+          unfunded: !closed && !unfunded && s.planned > s.pocket ? s.planned - s.pocket : 0,
+          leftover: leftover && { cycleId: leftover.id, name: leftover.name, left: leftover.left, carried: leftover.carried },
+        }}
+      />
 
       <PushNudge />
 
@@ -203,27 +238,6 @@ export default async function Dashboard() {
           </span>
           <span className="btn btn-secondary btn-sm">Open</span>
         </Link>
-      )}
-
-      {!closed && s.planned > s.pocket && (
-        <Link href={`/allocate?cycle=${cycle.id}`} className="notice block text-sm">
-          <Money cents={s.planned - s.pocket} /> of the plan isn&apos;t funded.{" "}
-          <span className="link">Fund it</span>
-        </Link>
-      )}
-
-      {ready !== 0 && (
-        <Link href={`/allocate?cycle=${cycle.id}`} className={`card flex items-center justify-between gap-3 ${ready < 0 ? "border-bad" : "border-accent"}`}>
-          <span>
-            <span className="block text-sm text-muted">{ready > 0 ? "Ready to allocate" : "Over-allocated"}</span>
-            <Money cents={ready} signed className="text-xl font-semibold" />
-          </span>
-          <span className="btn btn-primary btn-sm">{ready > 0 ? "Allocate" : "Review"}</span>
-        </Link>
-      )}
-
-      {leftover && (
-        <LeftoverCard cycleId={leftover.id} name={leftover.name} left={leftover.left} carried={leftover.carried} />
       )}
 
       {!closed && (

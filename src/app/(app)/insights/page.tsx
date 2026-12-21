@@ -132,17 +132,21 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
         ) : (
           <ol className="list-card">
             {tips.map((t) => (
-              <li key={t.key} className="py-3">
-                <Link href={t.href} className="tip-card">
+              <li key={t.key} className="relative py-3">
+                <div className="tip-card">
                   <span aria-hidden className={`icon-tile ${TONE_ICON[t.tone].tone} h-10 w-10`}>
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={TONE_ICON[t.tone].d} /></svg>
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-semibold">{t.title}</span>
+                    {/* The whole row opens the tip; "Why?" sits above that link. */}
+                    <Link href={t.href} className="block font-semibold after:absolute after:inset-0">{t.title}</Link>
                     <span className="block text-sm text-muted">{t.body}</span>
-                    <span className="mt-1 block text-xs text-muted">{t.source}</span>
+                    <details className="tip-why relative z-10 mt-1 text-xs text-muted">
+                      <summary>Why?</summary>
+                      <p className="mt-1">{t.source}</p>
+                    </details>
                   </span>
-                </Link>
+                </div>
               </li>
             ))}
           </ol>

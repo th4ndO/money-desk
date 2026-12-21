@@ -12,7 +12,7 @@ export function cycleStatus(cycle: Pick<CycleRow, "start_date" | "end_date" | "c
   return "active";
 }
 
-export type Health = "Overspent" | "Envelopes over" | "Plan exceeds pocket" | "On track";
+export type Health = "Overspent" | "Envelopes over" | "Not funded" | "Plan exceeds pocket" | "On track";
 
 export interface EnvelopeSummary {
   id: string;
@@ -131,9 +131,11 @@ export function summariseCycle(
       ? "Overspent"
       : envelopes.some((e) => e.remaining < 0)
         ? "Envelopes over"
-        : planned > cycle.pocket_cents
-          ? "Plan exceeds pocket"
-          : "On track";
+        : cycle.pocket_cents <= 0
+          ? "Not funded"
+          : planned > cycle.pocket_cents
+            ? "Plan exceeds pocket"
+            : "On track";
 
   const nextBills = [...unpaid]
     .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"))

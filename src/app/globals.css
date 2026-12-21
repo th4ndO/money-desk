@@ -579,6 +579,16 @@ body {
   .hero .text-bad {
     color: #fff;
   }
+  /* The one button on the hero: white on the green, like the chip. */
+  .hero-btn {
+    background: #fff;
+    color: #065f46;
+    font-weight: 600;
+    padding-inline: 1.25rem;
+  }
+  .hero-btn:hover {
+    background: rgb(255 255 255 / 0.9);
+  }
   .hero-chip {
     display: inline-flex;
     align-items: center;
@@ -1485,6 +1495,19 @@ main > div > *:nth-child(n + 7) { animation-delay: 0.24s; }
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
+}
+.tip-why {
+  width: fit-content;
+}
+.tip-why summary {
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding-block: 0.25rem;
+}
+.tip-why summary::-webkit-details-marker {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .growth-line { stroke-dashoffset: 0; }
