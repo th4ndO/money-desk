@@ -22,7 +22,7 @@ export async function getSettings(supabase: DB): Promise<SettingsRow> {
   if (first.data) return first.data as SettingsRow;
   const insert = await supabase
     .from("settings")
-    .upsert({ cycle_start_day: 23 }, { onConflict: "user_id", ignoreDuplicates: true });
+    .upsert({ cycle_start_day: 1 }, { onConflict: "user_id", ignoreDuplicates: true });
   if (insert.error) throw insert.error;
   // A different query on purpose: Next.js reuses the answer to an identical
   // request made earlier in the same render, which would still say "none".

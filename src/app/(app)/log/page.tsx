@@ -17,7 +17,7 @@ export default async function LogPage() {
   const { supabase } = await requireUser();
   const today = todayJHB();
   const covering = await ensureCurrentCycle(supabase, today);
-  const cycle = covering?.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : covering;
+  const cycle = !covering ? await getNextOpenCycle(supabase, today) : covering.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : covering;
   const [bundle, extras] = cycle ? await Promise.all([getCycleBundle(supabase, cycle.id), getCycleExtras(supabase, cycle.id)]) : [null, null];
 
   if (!cycle || !bundle || !extras) {

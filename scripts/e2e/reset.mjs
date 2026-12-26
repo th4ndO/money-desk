@@ -1,6 +1,6 @@
 // Run last, with the server's MONEY_DESK_FAKE_TODAY=2026-12-18, on insights.mjs's data.
-// Start over: wipes every money table for this person only, keeps start day,
-// notification choices and the phone's subscription, and needs RESET typed.
+// Start over: wipes every money table for this person only, sets the start day,
+// keeps notification choices and the phone's subscription, and needs RESET typed.
 import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 import { sign } from "./jwt.mjs";
@@ -37,6 +37,8 @@ check("Start over offers a backup download first", (await card.getByRole("link",
 check("button stays off until RESET is typed", await button.isDisabled());
 await card.getByLabel("Type RESET").fill("reset it");
 check("anything else keeps it off", await button.isDisabled());
+check("start day offered as it is (23)", (await card.getByLabel("New cycles start on day (1–28)").inputValue()) === "23");
+await card.getByLabel("New cycles start on day (1–28)").fill("1");
 await card.getByLabel("Type RESET").fill("RESET");
 check("RESET turns it on", await button.isEnabled());
 await button.click();
@@ -44,7 +46,7 @@ const toasted = await p.getByRole("status").filter({ hasText: "Everything was re
 check("reset confirms", toasted);
 check("every money table is empty for me", TABLES.every((t) => sql(`select count(*) from public.${t} where user_id = '${sub}'`) === "0"), mine());
 check("someone else's data is untouched", sql(`select count(*) from public.todos where user_id = '${other}'`) === "1");
-check("cycle start day kept (23)", sql(`select cycle_start_day from public.settings where user_id = '${sub}'`) === "23");
+check("cycle start day now the 1st", sql(`select cycle_start_day from public.settings where user_id = '${sub}'`) === "1");
 check("notification choices kept", sql(`select notify_details || ':' || notify_log from public.settings where user_id = '${sub}'`) === "true:false");
 check("bank check cleared", sql(`select coalesce(bank_balance_cents::text, 'none') from public.settings where user_id = '${sub}'`) === "none");
 check("phone stays subscribed", sql(`select count(*) from public.push_subscriptions where user_id = '${sub}'`) === "1");

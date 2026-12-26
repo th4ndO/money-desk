@@ -38,12 +38,14 @@ export default async function Dashboard() {
   const covering = await ensureCurrentCycle(supabase, today);
   const ready = await getReadyToAllocate(supabase);
 
-  if (!covering) return <NoCycle today={today} />;
+  // No cycle covers today but one is coming (e.g. next month was started early): work in that one.
+  const upcoming = covering ? null : await getNextOpenCycle(supabase, today);
+  if (!covering && !upcoming) return <NoCycle today={today} />;
 
   // Once today's cycle is closed, look ahead to the next one instead of
   // showing a read-only cycle for its last few hours.
-  const ahead = covering.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : null;
-  const current = ahead ?? covering;
+  const ahead = upcoming ?? (covering?.closed_at ? await getNextOpenCycle(supabase, covering.end_date) : null);
+  const current = ahead ?? covering!;
 
   const [bundle, extras, previous, bank, lastEntryOn, plansRes] = await Promise.all([
     getCycleBundle(supabase, current.id),
@@ -104,7 +106,8 @@ export default async function Dashboard() {
 
       {ahead && (
         <p className="notice text-sm">
-          {covering.name} is closed. New spending is dated {formatShortDate(cycle.start_date)}.
+          {covering ? `${covering.name} is closed. ` : `${cycle.name} starts ${formatShortDate(cycle.start_date)}. `}
+          New spending is dated {formatShortDate(cycle.start_date)}.
         </p>
       )}
 

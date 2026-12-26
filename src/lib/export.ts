@@ -28,7 +28,7 @@ export async function fetchBackup(supabase: SupabaseClient): Promise<Backup> {
     app: "money-desk",
     version: 1,
     exported_at: new Date().toISOString(),
-    settings: settings.data ?? { cycle_start_day: 23, bank_balance_cents: null, bank_balance_on: null },
+    settings: settings.data ?? { cycle_start_day: 1, bank_balance_cents: null, bank_balance_on: null },
     recurring_items: recurring.data as unknown as Backup["recurring_items"],
     cycles: cycles.data as unknown as Backup["cycles"],
     cycle_items: items.data as unknown as Backup["cycle_items"],

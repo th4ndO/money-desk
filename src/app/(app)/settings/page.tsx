@@ -111,7 +111,7 @@ export default async function SettingsPage() {
 
       <section className="card space-y-3 border-bad" aria-labelledby="reset-title">
         <h2 id="reset-title" className="font-semibold text-bad">Start over</h2>
-        <ResetForm />
+        <ResetForm day={settings.cycle_start_day} />
       </section>
 
       <form action={signOut}>

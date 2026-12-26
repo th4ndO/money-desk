@@ -2,10 +2,13 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type CycleBounds, generateCycleItems, newCycleBounds, plannedTotal, proposeCycleForToday } from "./cycles";
 import { asRecurringItems, getCycleCovering, getReadyToAllocate, getRecurring, getSettings } from "./data";
-import type { ISODate } from "./dates";
+import { addDays, daysInclusive, type ISODate } from "./dates";
 import type { CycleRow } from "./types";
 
 type DB = SupabaseClient;
+
+/** Days left in the month at which a fresh start begins with next month instead. */
+const LATE_DAYS = 7;
 
 export type CreateResult =
   | { ok: true; cycleId: string; bounds: CycleBounds; planned: number; funded: number }
@@ -67,6 +70,16 @@ async function fundFromReady(supabase: DB, cycleId: string, planned: number, dat
 export async function ensureCurrentCycle(supabase: DB, today: ISODate): Promise<CycleRow | null> {
   const covering = await getCycleCovering(supabase, today);
   if (covering) return covering;
+  // A cycle starting soon was set up already (e.g. next month on a fresh start): work in that one.
+  // (Its own query: pages then call getNextOpenCycle, and an identical request would be reused.)
+  const soon = await supabase
+    .from("cycles")
+    .select("id")
+    .gt("start_date", today)
+    .lte("start_date", addDays(today, LATE_DAYS + 1))
+    .is("closed_at", null)
+    .limit(1);
+  if (soon.data?.length) return null;
 
   const [settings, recurring, existing] = await Promise.all([
     getSettings(supabase),
@@ -74,8 +87,15 @@ export async function ensureCurrentCycle(supabase: DB, today: ISODate): Promise<
     supabase.from("cycles").select("start_date, end_date"),
   ]);
   if (existing.error || !recurring.some((r) => r.active)) return null;
-  const proposal = proposeCycleForToday(today, settings.cycle_start_day, existing.data);
+  let proposal = proposeCycleForToday(today, settings.cycle_start_day, existing.data);
   if (!proposal) return null;
+  // On a fresh start near a cycle's end, a full month of bills for a few days is wrong:
+  // start the next cycle instead, and spending until then counts in it.
+  if (existing.data.length === 0 && daysInclusive(today, proposal.end_date) <= LATE_DAYS) {
+    proposal = newCycleBounds(addDays(proposal.end_date, 1), settings.cycle_start_day, existing.data) ?? proposal;
+    await createCycleStarting(supabase, proposal.start_date);
+    return null;
+  }
 
   await createCycleStarting(supabase, proposal.start_date);
   return getCycleCovering(supabase, today, true);

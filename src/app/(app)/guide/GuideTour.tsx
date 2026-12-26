@@ -233,7 +233,7 @@ function InsightsDemo() {
 }
 
 const STEPS = [
-  { key: "cycle", title: "A cycle is one pay period", body: "23rd to 22nd. Bills get ticked once; envelopes are spent bit by bit. Left in pocket is what's still to go out.", demo: CycleDemo, show: { href: "/?tour=today-hero", label: "Show me on Today" } },
+  { key: "cycle", title: "A cycle is one pay period", body: "The 1st to the end of the month. Bills get ticked once; envelopes are spent bit by bit. Left in pocket is what's still to go out.", demo: CycleDemo, show: { href: "/?tour=today-hero", label: "Show me on Today" } },
   { key: "allocate", title: "Give every rand a job", body: "Money that comes in waits in Ready to allocate until you send it to bills, envelopes, savings or next month.", demo: AllocateDemo, show: { href: "/allocate?tour=next-cycle", label: "Show me Allocate" } },
   { key: "plan", title: "Plan your day", body: "Add what you expect to spend. Each plan is held from the right envelope; tick it when it happens and it's logged.", demo: PlanDemo, show: { href: "/plan?tour=plan-add", label: "Show me Plan" } },
   { key: "log", title: "Log in a tap, sorted for you", body: "Type a note and the category follows: Checkers is groceries, Uber is transport. Change it if it's wrong.", demo: CategoryDemo, show: { href: "/log?tour=log-form", label: "Show me Log" } },

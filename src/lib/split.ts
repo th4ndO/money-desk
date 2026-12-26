@@ -42,7 +42,7 @@ export interface SplitInput {
   /**
    * Essentials of the next cycle not yet funded, counted only when the cycle
    * in use ends within NEXT_CYCLE_WITHIN days (otherwise 0). Without it, money
-   * in the bank a few days before the 23rd looks free to spend.
+   * in the bank a few days before the next cycle starts looks free to spend.
    */
   nextNeeds: Cents;
   /** Days in that next cycle (0 when nextNeeds isn't counted). */

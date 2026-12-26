@@ -126,9 +126,11 @@ export async function resetEverything(_prev: ActionResult | null, fd: FormData):
   if (String(fd.get("confirm") ?? "").trim().toUpperCase() !== "RESET") return fail("Type RESET to confirm.");
   const { supabase, user } = await requireUser();
   const settings = await getSettings(supabase);
+  const day = Number(fd.get("cycle_start_day") ?? settings.cycle_start_day);
+  if (!Number.isInteger(day) || day < 1 || day > 28) return fail("Pick a start day from 1 to 28.");
   const prefs = await supabase.from("settings").select("notify_details, notify_bills, notify_log, notify_bank, notify_plans").maybeSingle();
   const { error } = await supabase.rpc("import_all", {
-    p: { settings: { cycle_start_day: settings.cycle_start_day, bank_balance_cents: null, bank_balance_on: null } },
+    p: { settings: { cycle_start_day: day, bank_balance_cents: null, bank_balance_on: null } },
   });
   if (error) return fail(`Reset failed and nothing was changed: ${error.message}`);
   // import_all recreated settings with defaults; put the notification choices back.

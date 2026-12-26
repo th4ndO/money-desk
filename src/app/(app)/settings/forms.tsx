@@ -129,7 +129,7 @@ export function FamilyPinForm({ id, label }: { id: string; label: string }) {
 }
 
 /** Start over: wipes all money data after a backup and a typed RESET. */
-export function ResetForm() {
+export function ResetForm({ day }: { day: number }) {
   const [typed, setTyped] = useState("");
   return (
     <ActionForm
@@ -153,8 +153,12 @@ export function ResetForm() {
       </ol>
       <p className="text-sm text-muted">
         Deletes all cycles, spending, income, allocations, recurring items, reserves, to-dos, wish list and plans. Your PIN, family
-        accounts, notifications and cycle start day stay.
+        accounts and notifications stay.
       </p>
+      <div className="space-y-1.5">
+        <label htmlFor="reset-day" className="label">New cycles start on day (1–28)</label>
+        <input id="reset-day" name="cycle_start_day" type="number" min={1} max={28} defaultValue={day} required className="input w-28" />
+      </div>
       <div className="space-y-1.5">
         <label htmlFor="reset-confirm" className="label">Type RESET</label>
         <input
